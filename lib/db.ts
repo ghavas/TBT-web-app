@@ -13,8 +13,8 @@ let ready: Promise<void> | undefined;
 function getClient(): Client {
   if (!client) {
     client = createClient({
-      url: process.env.DATABASE_URL || "file:local.db",
-      authToken: process.env.DATABASE_AUTH_TOKEN || undefined,
+      url: (process.env.DATABASE_URL || "file:local.db").trim(),
+      authToken: process.env.DATABASE_AUTH_TOKEN?.trim() || undefined,
     });
   }
   return client;
@@ -29,7 +29,12 @@ async function ensureReady(): Promise<Client> {
       for (const m of MIGRATIONS) await c.execute(m).catch(() => {});
     })();
   }
-  await ready;
+  try {
+    await ready;
+  } catch (e) {
+    ready = undefined; // try again on the next request instead of failing forever
+    throw e;
+  }
   return c;
 }
 
