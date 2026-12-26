@@ -1,4 +1,5 @@
 // Database tables. They are created automatically the first time the app runs.
+// Flyer pictures sit in their own table so that lists of tournaments don't load them.
 export const SCHEMA = `
 CREATE TABLE IF NOT EXISTS users (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -47,7 +48,14 @@ CREATE TABLE IF NOT EXISTS tournaments (
   kind TEXT NOT NULL DEFAULT 'youth',
   allow_youth INTEGER NOT NULL DEFAULT 1,
   youth_waiver TEXT,
+  flyer_version TEXT,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS flyers (
+  tournament_id INTEGER PRIMARY KEY REFERENCES tournaments(id) ON DELETE CASCADE,
+  content_type TEXT NOT NULL,
+  data BLOB NOT NULL
 );
 
 CREATE TABLE IF NOT EXISTS entries (
@@ -107,4 +115,5 @@ export const MIGRATIONS = [
   "ALTER TABLE entries ADD COLUMN waiver_at TEXT",
   "ALTER TABLE entries ADD COLUMN waiver_text TEXT",
   "ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'member'",
+  "ALTER TABLE tournaments ADD COLUMN flyer_version TEXT",
 ];

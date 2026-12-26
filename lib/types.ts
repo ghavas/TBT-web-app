@@ -44,6 +44,7 @@ export type Tournament = {
   kind: "youth" | "adult";
   allow_youth: number;
   youth_waiver: string | null;
+  flyer_version: string | null;
 };
 
 export type EntryStatus = "pending" | "paid" | "cancelled" | "refunded";

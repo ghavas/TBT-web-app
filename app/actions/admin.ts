@@ -5,6 +5,7 @@ import { all, get, run } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
 import { markEntriesPaid } from "@/lib/data";
 import { back, slugify } from "@/lib/format";
+import { FLYER_MAX_BYTES, flyerType } from "@/lib/flyer";
 import { stripeClient } from "@/lib/payments";
 import type { Entry } from "@/lib/types";
 
@@ -44,14 +45,41 @@ function readTournament(fd: FormData, here: string) {
   return t;
 }
 
+// The uploaded flyer, or null when none was chosen.
+async function readFlyer(fd: FormData, here: string) {
+  const f = fd.get("flyer");
+  if (!(f instanceof File) || f.size === 0) return null;
+  if (f.size > FLYER_MAX_BYTES) redirect(back(here, "That flyer is too large. Use a picture under 3 MB."));
+  const data = new Uint8Array(await f.arrayBuffer());
+  const type = flyerType(data);
+  if (!type) redirect(back(here, "The flyer needs to be a JPG, PNG or WebP picture."));
+  return { data, type };
+}
+
+async function saveFlyer(id: number, flyer: Awaited<ReturnType<typeof readFlyer>>, remove: boolean) {
+  if (flyer) {
+    await run(
+      `INSERT INTO flyers (tournament_id, content_type, data) VALUES (?, ?, ?)
+       ON CONFLICT (tournament_id) DO UPDATE SET content_type = excluded.content_type, data = excluded.data`,
+      [id, flyer.type, flyer.data],
+    );
+    await run("UPDATE tournaments SET flyer_version = ? WHERE id = ?", [Date.now().toString(36), id]);
+  } else if (remove) {
+    await run("UPDATE tournaments SET flyer_version = NULL WHERE id = ?", [id]);
+    await run("DELETE FROM flyers WHERE tournament_id = ?", [id]);
+  }
+}
+
 export async function saveTournament(fd: FormData) {
   await requireAdmin();
   const id = Number(fd.get("id") || 0);
   const here = id ? `/admin/tournaments/${id}/edit` : "/admin/tournaments/new";
   const t = readTournament(fd, here);
+  const flyer = await readFlyer(fd, here);
   const cols = Object.keys(t) as (keyof typeof t)[];
   if (id) {
     await run(`UPDATE tournaments SET ${cols.map((c) => `${c} = ?`).join(", ")} WHERE id = ?`, [...cols.map((c) => t[c]), id]);
+    await saveFlyer(id, flyer, fd.get("remove_flyer") === "on");
     revalidatePath("/");
     redirect(`/admin/tournaments/${id}?ok=${encodeURIComponent("Tournament saved.")}`);
   }
@@ -61,6 +89,7 @@ export async function saveTournament(fd: FormData) {
     `INSERT INTO tournaments (slug, ${cols.join(", ")}) VALUES (?, ${cols.map(() => "?").join(", ")})`,
     [slug, ...cols.map((c) => t[c])],
   );
+  await saveFlyer(lastId!, flyer, false);
   revalidatePath("/");
   redirect(`/admin/tournaments/${lastId}?ok=${encodeURIComponent("Tournament created.")}`);
 }

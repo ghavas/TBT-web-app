@@ -1,5 +1,7 @@
 import type { Tournament } from "@/lib/types";
 import { DEFAULT_YOUTH_WAIVER } from "@/lib/format";
+import { flyerUrl } from "@/lib/flyer";
+import FlyerField from "./FlyerField";
 
 const DEFAULT_DIVISIONS = "U12, U15, U18, U20";
 
@@ -31,6 +33,7 @@ export default function TournamentForm({ action, t }: { action: (fd: FormData) =
       <p className="hint">Age divisions such as U12, U15, U18, U20, with Boys and Girls if you split them. For an event without divisions, enter one, such as Open.</p>
       <label htmlFor="description">Details for families</label>
       <textarea id="description" name="description" defaultValue={t?.description ?? ""} placeholder="Check-in time, squad times, oil pattern, dress code, refund policy…" />
+      <FlyerField current={t ? flyerUrl(t) : null} />
       <label htmlFor="scholarship_info">Scholarship awards</label>
       <input id="scholarship_info" name="scholarship_info" defaultValue={t?.scholarship_info ?? ""} placeholder="e.g. 1 in 4 entries cashes in scholarship dollars" />
       <label htmlFor="jr_gold_spots">Junior Gold spots</label>

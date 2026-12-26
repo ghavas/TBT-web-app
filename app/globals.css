@@ -129,3 +129,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 @keyframes p { 0% { opacity: 1; } 50% { opacity: 0.25; } 100% { opacity: 1; } }
 
 footer.site { text-align: center; color: var(--muted); font-size: 0.85rem; padding: 2rem 1rem; }
+
+/* Tournament flyer */
+.flyer { display: block; max-width: min(100%, 640px); height: auto; margin: 0 auto; border-radius: 8px; }
+.flyer-preview { display: block; max-width: min(100%, 260px); max-height: 340px; margin: 0 0 0.6rem; border-radius: 8px; border: 1px solid var(--line); }

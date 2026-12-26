@@ -4,6 +4,7 @@ import { currentUser } from "@/lib/auth";
 import { registrationOpen, spotsTaken, tournamentBySlug } from "@/lib/data";
 import { dateLabel, dateRange, divisionsOf, money } from "@/lib/format";
 import StatusBadge from "@/components/StatusBadge";
+import { flyerUrl } from "@/lib/flyer";
 import { stripeClient } from "@/lib/payments";
 import { manualMethods } from "@/lib/manualpay";
 
@@ -17,6 +18,7 @@ export default async function TournamentPage({ params }: { params: Promise<{ slu
   const taken = await spotsTaken(t.id);
   const full = !!t.capacity && taken >= t.capacity;
   const open = registrationOpen(t) && !full;
+  const flyer = flyerUrl(t);
   const payOptions = [...(stripeClient() ? ["Card"] : []), ...manualMethods().map((m) => m.label)];
 
   return (
@@ -97,6 +99,14 @@ export default async function TournamentPage({ params }: { params: Promise<{ slu
           )}
         </div>
       </div>
+      {flyer && (
+        <div className="card">
+          <h3>Flyer</h3>
+          <a href={flyer} target="_blank" rel="noreferrer">
+            <img src={flyer} alt={`Flyer for ${t.name}. Opens full size.`} className="flyer" />
+          </a>
+        </div>
+      )}
     </>
   );
 }

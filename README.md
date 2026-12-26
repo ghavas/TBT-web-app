@@ -24,7 +24,7 @@ Registration, online payment, an admin dashboard and live scoring for youth scho
 
 **For you (admin)**
 - Dashboard with paid entries, money collected, families and bowlers across all tournaments.
-- Create and edit tournaments: dates, center, fee, spots, games, divisions, scholarship and Junior Gold wording, registration deadline, status (draft, open, closed, completed).
+- Create and edit tournaments: dates, center, fee, spots, games, divisions, scholarship and Junior Gold wording, registration deadline, status (draft, open, closed, completed), and a flyer picture that shows on the tournament page.
 - Entries per tournament with filters, parent contact details, squad and lane assignment.
 - A "Waiting on Venmo, Cash App, Zelle" list and a search box: type the code from the payment note and mark the whole order paid in one step. You also get an email each time a family chooses one of these, with the code and amount to watch for.
 - Mark walk-in payments as cash, check or free entry; cancel; record refunds (you send the money back in the app).
