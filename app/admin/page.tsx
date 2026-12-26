@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Flash from "@/components/Flash";
+import TournamentMenu from "@/components/TournamentMenu";
 import StatusBadge from "@/components/StatusBadge";
 import { listTournaments, tournamentStats } from "@/lib/data";
 import { get } from "@/lib/db";
@@ -20,10 +21,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
 
   return (
     <>
-      <div className="spread">
-        <h1>Tournament dashboard</h1>
-        <Link className="btn" href="/admin/tournaments/new">New tournament</Link>
-      </div>
+      <h1>Tournament dashboard</h1>
       <Flash searchParams={searchParams} />
       {!stripeClient() && manualMethods().length === 0 && (
         <div className="alert info">
@@ -61,10 +59,10 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
                 <td className="num">{stats[i].pending}</td>
                 <td className="num">{stats[i].manual ? <Link href={`/admin/tournaments/${t.id}?show=manual`}>{stats[i].manual}</Link> : 0}</td>
                 <td className="num">{money(stats[i].revenue)}</td>
-                <td><Link href={`/admin/tournaments/${t.id}/scoring`}>Scoring</Link></td>
+                <td className="num"><TournamentMenu t={t} small /></td>
               </tr>
             ))}
-            {tournaments.length === 0 && <tr><td colSpan={7} className="meta">No tournaments yet.</td></tr>}
+            {tournaments.length === 0 && <tr><td colSpan={7} className="meta">No tournaments yet. <Link href="/admin/tournaments/new">Create your first one</Link>.</td></tr>}
           </tbody>
         </table>
       </div>

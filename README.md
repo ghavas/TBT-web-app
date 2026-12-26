@@ -18,7 +18,7 @@ Registration, online payment, an admin dashboard and live scoring for youth scho
 - Bowler profile: name, date of birth, Boys or Girls, and optionally USBC ID, entering average and graduation year. Nothing else (no home address, school or ID numbers).
 - Browse tournaments, see spots left, register several bowlers at once, and pay with Venmo, Cash App or Zelle (or a card through Stripe, if you ever turn it on). The age division is suggested from the bowler's age on August 1, the way USBC youth ages work.
 - Venmo, Cash App and Zelle: the family gets a payment code like TBT-7K3QX, your handle, the exact amount and a button to open the app. They put the code in the payment note. The spot is held for 3 days (you can change this).
-- A public entry list for each event: every registered bowler (first name and last initial) by division, marked Paid or Unpaid. Cancelled and refunded entries drop off.
+- A public entry list for each event: every registered bowler by division (full names for signed-in visitors, first name and last initial for everyone else), marked Paid or Unpaid. Cancelled and refunded entries drop off.
 - "My account" shows every entry and its payment status, with a Pay now button for anything unpaid.
 - Password reset by email.
 
@@ -96,5 +96,5 @@ Your domain is registered with Squarespace (it came over from Google Domains), a
 - Only adults hold accounts; bowlers under 18 are profiles a parent manages, with a parent consent box on every registration (time-stamped on the entry).
 - Passwords are stored as bcrypt hashes. Sessions are signed, http-only cookies.
 - No card or bank details are collected. Venmo, Cash App and Zelle payments happen in those apps; card payments, if turned on, happen on Stripe's page.
-- Public live scores show first name and last initial only.
+- Entry lists show full names only to signed-in visitors, and the registration page tells parents so. Public live scores show first name and last initial only.
 - Add a privacy policy and your tournament rules and refund policy before going live; the consent box refers to them.

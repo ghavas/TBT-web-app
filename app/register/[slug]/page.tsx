@@ -124,6 +124,7 @@ export default async function Register({
                 : "I'm the parent or legal guardian of each bowler under 18 I've checked. I give permission for them to compete, and I agree to the tournament rules and refund policy."}
             </span>
           </label>
+          <p className="hint">This tournament&apos;s entry list shows each bowler&apos;s name, division, squad and payment status. Signed-in visitors see full names; everyone else sees first name and last initial.</p>
           <div className="form-actions">
             <button className="btn gold block" type="submit" disabled={!open || choices.length === 0}>Continue to payment</button>
           </div>

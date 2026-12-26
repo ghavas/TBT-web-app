@@ -3,6 +3,7 @@ import bcrypt from "bcryptjs";
 import { createHash, randomBytes } from "node:crypto";
 import { redirect } from "next/navigation";
 import { get, run } from "@/lib/db";
+import { isAdmin } from "@/lib/auth";
 import { createSession, destroySession } from "@/lib/session";
 import { sendEmail } from "@/lib/email";
 import { siteUrl } from "@/lib/payments";
@@ -49,7 +50,7 @@ export async function login(fd: FormData) {
   const ok = user ? await bcrypt.compare(password, user.password_hash) : await bcrypt.compare(password, "$2b$11$invalidinvalidinvalidinvalidinvalidinvalidinvalidinv");
   if (!user || !ok) redirect(back(`/login?next=${encodeURIComponent(next)}`, "That email and password don't match."));
   await createSession(user.id);
-  redirect(next);
+  redirect(next === "/account" && isAdmin({ email }) ? "/admin" : next); // directors land on the admin dashboard
 }
 
 export async function logout() {

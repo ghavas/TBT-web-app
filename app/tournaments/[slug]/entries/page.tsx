@@ -1,16 +1,18 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { currentUser } from "@/lib/auth";
 import { all } from "@/lib/db";
 import { tournamentBySlug } from "@/lib/data";
 import { dateRange, divisionsOf, publicName } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Entry list" };
+export const metadata = { title: "Entry list", robots: { index: false } };
 
 type Row = { first_name: string; last_name: string; division: string; status: string; squad: string | null };
 
-// Public list of who is registered and whether each entry is paid. Names are shortened to
-// first name and last initial, the same as the live scores page, since many bowlers are minors.
+// Public list of who is registered and whether each entry is paid. Signed-in visitors see full
+// names; everyone else sees first name and last initial, the same as the live scores page, since many
+// bowlers are minors. The registration page tells parents so.
 export default async function EntryList({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const t = await tournamentBySlug(slug);
@@ -22,6 +24,7 @@ export default async function EntryList({ params }: { params: Promise<{ slug: st
      ORDER BY e.division, b.last_name, b.first_name`,
     [t.id],
   );
+  const signedIn = !!(await currentUser());
   const order = divisionsOf(t);
   const groups = [...new Set(rows.map((r) => r.division))].sort(
     (a, b) => (order.indexOf(a) + 1 || 999) - (order.indexOf(b) + 1 || 999),
@@ -42,6 +45,9 @@ export default async function EntryList({ params }: { params: Promise<{ slug: st
         Paid entries are confirmed. Unpaid entries hold their spot for a few days while the payment is matched. Don't see
         your bowler, or think a payment is missing? Contact the tournament director.
       </p>
+      {!signedIn && rows.length > 0 && (
+        <p className="hint"><Link href={`/login?next=/tournaments/${t.slug}/entries`}>Sign in</Link> to see full names.</p>
+      )}
       {rows.length === 0 && <div className="card meta">No one has registered yet.</div>}
       {groups.map((g) => (
         <div className="card table-wrap" key={g}>
@@ -51,7 +57,7 @@ export default async function EntryList({ params }: { params: Promise<{ slug: st
             <tbody>
               {rows.filter((r) => r.division === g).map((r, i) => (
                 <tr key={i}>
-                  <td>{publicName(r.first_name, r.last_name)}</td>
+                  <td>{signedIn ? `${r.first_name} ${r.last_name}` : publicName(r.first_name, r.last_name)}</td>
                   <td>{r.squad ?? ""}</td>
                   <td><span className={`badge ${r.status}`}>{r.status === "paid" ? "Paid" : "Unpaid"}</span></td>
                 </tr>

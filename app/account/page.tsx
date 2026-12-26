@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Flash from "@/components/Flash";
 import StatusBadge from "@/components/StatusBadge";
-import { requireUser } from "@/lib/auth";
+import { isAdmin, requireUser } from "@/lib/auth";
 import { bowlersFor, entriesForUser } from "@/lib/data";
 import { ageOnAugustFirst, dateLabel, money, seasonStartYearFor } from "@/lib/format";
 import { updateProfile } from "../actions/bowlers";
@@ -19,6 +19,15 @@ export default async function Account({ searchParams }: { searchParams: Promise<
     <>
       <h1>Hi, {user.first_name}</h1>
       <Flash searchParams={searchParams} />
+      {isAdmin(user) && (
+        <div className="admin-callout">
+          <div><strong>You&apos;re the tournament director.</strong> This page is your family account, the same one parents see.</div>
+          <div className="row">
+            <Link className="btn small" href="/admin">Admin dashboard</Link>
+            <Link className="btn small" href="/scorekeeper">Enter scores</Link>
+          </div>
+        </div>
+      )}
 
       <div className="card">
         <div className="spread">

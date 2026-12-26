@@ -1,8 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Flash from "@/components/Flash";
+import EntryActionMenu from "@/components/EntryActionMenu";
+import FilterMenu from "@/components/FilterMenu";
 import StatusBadge from "@/components/StatusBadge";
-import { entriesForTournament, tournamentById, tournamentStats } from "@/lib/data";
+import TournamentMenu from "@/components/TournamentMenu";
+import { entriesForTournament, tournamentById, tournamentStats, type EntryRow } from "@/lib/data";
 import { ageOnAugustFirst, dateRange, money, seasonStartYearFor } from "@/lib/format";
 import { saveAssignments, setEntryStatus } from "@/app/actions/admin";
 import { METHOD_LABELS } from "@/lib/manualpay";
@@ -18,6 +21,18 @@ const FILTERS = [
   ["cancelled", "Cancelled"],
   ["refunded", "Refunded"],
 ] as const;
+
+function actionsFor(e: EntryRow) {
+  const o: { value: string; label: string }[] = [];
+  const method = e.payment_method ?? "";
+  if (e.status !== "paid") {
+    if (["venmo", "cashapp", "zelle"].includes(method)) o.push({ value: method, label: `Got the ${METHOD_LABELS[method]} payment` });
+    o.push({ value: "cash", label: "Mark paid: cash" }, { value: "check", label: "Mark paid: check" }, { value: "comp", label: "Mark paid: free entry" });
+    if (!e.payment_ref) for (const m of ["venmo", "cashapp", "zelle"]) if (m !== method) o.push({ value: m, label: `Mark paid: ${METHOD_LABELS[m]}` });
+  } else o.push({ value: "refund", label: "Refund" });
+  if (e.status !== "cancelled" && e.status !== "refunded") o.push({ value: "cancel", label: "Cancel, no refund" });
+  return o;
+}
 
 export default async function AdminTournament({
   params,
@@ -47,13 +62,7 @@ export default async function AdminTournament({
           <h1>{t.name}</h1>
           <p className="meta">{t.kind === "adult" ? "Adult tournament · " : ""}{dateRange(t.start_date, t.end_date)} · {t.center_name} · <StatusBadge status={t.status} /></p>
         </div>
-        <div className="row">
-          <Link className="btn ghost small" href={`/admin/tournaments/${t.id}/edit`}>Edit details</Link>
-          <Link className="btn ghost small" href={`/admin/tournaments/${t.id}/export`}>Download entries (CSV)</Link>
-          <Link className="btn small" href={`/admin/tournaments/${t.id}/scoring`}>Live scoring</Link>
-          {t.status !== "draft" && <Link className="btn ghost small" href={`/tournaments/${t.slug}`}>Public page</Link>}
-          {t.status !== "draft" && <Link className="btn ghost small" href={`/tournaments/${t.slug}/entries`}>Public entry list</Link>}
-        </div>
+        <TournamentMenu t={t} />
       </div>
       <Flash searchParams={searchParams} />
 
@@ -70,10 +79,8 @@ export default async function AdminTournament({
         </p>
       )}
 
-      <div className="tabs">
-        {FILTERS.map(([k, label]) => (
-          <Link key={k} className={filter === k ? "on" : ""} href={`/admin/tournaments/${t.id}${k === "all" ? "" : `?show=${k}`}`}>{label}</Link>
-        ))}
+      <div style={{ marginBottom: "0.75rem" }}>
+        <FilterMenu base={`/admin/tournaments/${t.id}`} value={filter} options={FILTERS} />
       </div>
 
       <form className="row" style={{ marginBottom: "1rem" }}>
@@ -122,21 +129,7 @@ export default async function AdminTournament({
                   <form action={setEntryStatus} className="row" style={{ flexWrap: "nowrap" }}>
                     <input type="hidden" name="id" value={e.id} />
                     <input type="hidden" name="back" value={here} />
-                    <select name="action" aria-label="Action" style={{ width: 180 }} defaultValue="">
-                      <option value="" disabled>Choose…</option>
-                      {e.status !== "paid" && e.payment_method && ["venmo", "cashapp", "zelle"].includes(e.payment_method) && (
-                        <option value={e.payment_method}>Got the {METHOD_LABELS[e.payment_method]} payment</option>
-                      )}
-                      {e.status !== "paid" && <option value="cash">Mark paid: cash</option>}
-                      {e.status !== "paid" && <option value="check">Mark paid: check</option>}
-                      {e.status !== "paid" && <option value="comp">Mark paid: free entry</option>}
-                      {e.status !== "paid" && !e.payment_ref && <option value="venmo">Mark paid: Venmo</option>}
-                      {e.status !== "paid" && !e.payment_ref && <option value="cashapp">Mark paid: Cash App</option>}
-                      {e.status !== "paid" && !e.payment_ref && <option value="zelle">Mark paid: Zelle</option>}
-                      {e.status === "paid" && <option value="refund">Refund</option>}
-                      {e.status !== "cancelled" && e.status !== "refunded" && <option value="cancel">Cancel, no refund</option>}
-                    </select>
-                    <button className="btn small" type="submit">Go</button>
+                    <EntryActionMenu key={e.status} bowler={`${e.bowler_first} ${e.bowler_last}`} options={actionsFor(e)} />
                   </form>
                 </td>
               </tr>

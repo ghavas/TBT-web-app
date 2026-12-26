@@ -1,17 +1,11 @@
-import Link from "next/link";
+import AdminBar from "@/components/AdminBar";
 import { requireAdmin } from "@/lib/auth";
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  await requireAdmin();
+  const user = await requireAdmin();
   return (
     <>
-      <div className="tabs">
-        <Link href="/admin">Dashboard</Link>
-        <Link href="/admin/tournaments/new">New tournament</Link>
-        <Link href="/admin/accounts">Families and bowlers</Link>
-        <Link href="/admin/staff">Scorekeepers</Link>
-        <Link href="/scorekeeper">Scorekeeper view</Link>
-      </div>
+      <AdminBar name={`${user.first_name} ${user.last_name}`} />
       {children}
     </>
   );

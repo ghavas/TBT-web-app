@@ -36,7 +36,8 @@ export default async function Staff({ searchParams }: { searchParams: Promise<Re
       </form>
       <div className="card">
         <h3>Current scorekeepers</h3>
-        {keepers.length === 0 && <p className="meta">None yet.</p>}
+        <p className="meta">You can already enter scores: every admin has the scorekeeper role automatically.</p>
+        {keepers.length === 0 && <p className="meta">No other scorekeepers yet.</p>}
         <table>
           <tbody>
             {keepers.map((k) => (
