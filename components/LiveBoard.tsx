@@ -1,0 +1,77 @@
+"use client";
+import { useEffect, useState } from "react";
+import type { Standings } from "@/lib/standings";
+
+export default function LiveBoard({ initial, slug }: { initial: Standings; slug: string }) {
+  const [data, setData] = useState(initial);
+  const [division, setDivision] = useState(initial.divisions[0]?.name ?? "");
+  const [stale, setStale] = useState(false);
+
+  useEffect(() => {
+    let stop = false;
+    const tick = async () => {
+      try {
+        const r = await fetch(`/api/tournaments/${slug}/live`, { cache: "no-store" });
+        if (!r.ok) throw new Error();
+        const next = (await r.json()) as Standings;
+        if (!stop) { setData(next); setStale(false); }
+      } catch {
+        if (!stop) setStale(true);
+      }
+    };
+    const id = setInterval(tick, 10000);
+    return () => { stop = true; clearInterval(id); };
+  }, [slug]);
+
+  const current = data.divisions.find((d) => d.name === division) ?? data.divisions[0];
+  const lastGame = Math.max(0, ...data.divisions.flatMap((d) => d.rows.map((r) => r.gamesBowled)));
+
+  return (
+    <>
+      <p className="meta">
+        <span className="pulse" /> Final game scores · {lastGame ? `through game ${lastGame} of ${data.tournament.games}` : "bowling hasn't started"} · updates every 10 seconds, last at <span suppressHydrationWarning>{new Date(data.updatedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</span>
+        {stale ? " · reconnecting…" : ""}
+      </p>
+      {data.divisions.length === 0 ? (
+        <div className="card meta">Scores will show here once bowling starts.</div>
+      ) : (
+        <>
+          <div className="tabs">
+            {data.divisions.map((d) => (
+              <a key={d.name} href="#" className={d.name === current?.name ? "on" : ""} onClick={(e) => { e.preventDefault(); setDivision(d.name); }}>
+                {d.name}
+              </a>
+            ))}
+          </div>
+          <div className="card table-wrap">
+            <table className="leader">
+              <thead>
+                <tr>
+                  <th>#</th><th>Bowler</th>
+                  {Array.from({ length: data.tournament.games }, (_, i) => <th key={i} className="num">G{i + 1}</th>)}
+                  <th className="num">Total</th><th className="num">Avg</th>
+                </tr>
+              </thead>
+              <tbody>
+                {current?.rows.map((r, i) => (
+                  <tr key={r.entryId} className={i < 3 && r.total > 0 ? "top" : ""}>
+                    <td className="rank">{i + 1}</td>
+                    <td>
+                      {r.name}
+                      {r.lane && <div className="meta">Lane {r.lane}{r.squad ? ` · ${r.squad}` : ""}</div>}
+                    </td>
+                    {r.games.map((g, j) => (
+                      <td key={j} className="num">{g ?? ""}</td>
+                    ))}
+                    <td className="num"><strong>{r.total}</strong></td>
+                    <td className="num">{r.average ?? ""}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
+    </>
+  );
+}

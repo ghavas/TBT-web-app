@@ -1,0 +1,137 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import Flash from "@/components/Flash";
+import StatusBadge from "@/components/StatusBadge";
+import { requireUser } from "@/lib/auth";
+import { all } from "@/lib/db";
+import { bowlersFor, registrationOpen, tournamentBySlug } from "@/lib/data";
+import { ageOn, ageOnAugustFirst, dateRange, DEFAULT_YOUTH_WAIVER, divisionsOf, money, seasonStartYearFor, suggestDivision } from "@/lib/format";
+import type { Entry } from "@/lib/types";
+import { startCheckout } from "@/app/actions/checkout";
+import { demoPaymentsAllowed, stripeClient } from "@/lib/payments";
+import { manualHoldDays, manualMethods } from "@/lib/manualpay";
+
+export const metadata = { title: "Register" };
+export const dynamic = "force-dynamic";
+
+export default async function Register({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<Record<string, string | undefined>>;
+}) {
+  const { slug } = await params;
+  const user = await requireUser(`/register/${slug}`);
+  const t = await tournamentBySlug(slug);
+  if (!t || t.status === "draft") notFound();
+  const bowlers = await bowlersFor(user.id);
+  const entries = await all<Entry>("SELECT * FROM entries WHERE tournament_id = ? AND user_id = ?", [t.id, user.id]);
+  const divisions = divisionsOf(t);
+  const season = seasonStartYearFor(t.start_date);
+  const open = registrationOpen(t);
+  const adult = t.kind === "adult";
+  const minorIds = adult ? bowlers.filter((b) => ageOn(b.date_of_birth, t.start_date) < 18).map((b) => b.id) : [];
+  const cardOk = !!stripeClient() || demoPaymentsAllowed();
+  const manual = manualMethods();
+  const choices = [
+    ...(cardOk ? [{ id: "card", label: "Card", hint: "Pay now on Stripe's secure page. Your entry is confirmed right away." }] : []),
+    ...manual.map((m) => ({ id: m.id, label: m.label, hint: `Send to ${m.sendTo} with your payment code in the note. Your spot is held for ${manualHoldDays()} days, and your entry shows as paid once the director matches it.` })),
+  ];
+
+  return (
+    <div style={{ maxWidth: 760 }}>
+      <p className="meta"><Link href={`/tournaments/${t.slug}`}>← {t.name}</Link></p>
+      <h1>Register for {t.name}</h1>
+      <p className="meta">{dateRange(t.start_date, t.end_date)} · {t.center_name} · {money(t.entry_fee_cents)} per bowler</p>
+      <Flash searchParams={searchParams} />
+
+      {!open && <div className="alert info">Registration for this tournament is closed.</div>}
+
+      {bowlers.length === 0 ? (
+        <div className="card">
+          <p>First, add the bowler you're registering.</p>
+          <Link className="btn" href={`/account/bowlers/new?next=/register/${t.slug}`}>Add a bowler</Link>
+        </div>
+      ) : (
+        <form action={startCheckout} className="card">
+          <input type="hidden" name="slug" value={t.slug} />
+          <h3>Who's bowling?</h3>
+          {bowlers.map((b) => {
+            const e = entries.find((x) => x.bowler_id === b.id);
+            const age = ageOnAugustFirst(b.date_of_birth, season);
+            const paid = e?.status === "paid";
+            const minor = minorIds.includes(b.id);
+            const blocked = minor && !t.allow_youth;
+            const suggested = e?.division ?? suggestDivision(divisions, age, b.category);
+            return (
+              <div key={b.id} className="card" style={{ background: "var(--card-2)" }}>
+                <div className="spread">
+                  <label className="inline" style={{ margin: 0 }}>
+                    <input type="checkbox" name="bowler" value={b.id} defaultChecked={e?.status === "pending"} disabled={paid || !open || blocked} />
+                    <span>
+                      <strong>{b.first_name} {b.last_name}</strong>
+                      <span className="meta">
+                        {adult
+                          ? ` · age ${ageOn(b.date_of_birth, t.start_date)} on the first day${minor ? (blocked ? " · this event is 18 and older" : " · needs the youth waiver") : ""}`
+                          : ` · ${b.category}, age ${age} on Aug 1, ${season}`}
+                        {b.average ? ` · ${b.average} avg` : ""}
+                      </span>
+                    </span>
+                  </label>
+                  {e && e.status !== "cancelled" && <StatusBadge status={e.status} />}
+                </div>
+                {!paid && !blocked && (
+                  <>
+                    <label htmlFor={`division_${b.id}`}>Division</label>
+                    <select id={`division_${b.id}`} name={`division_${b.id}`} defaultValue={suggested}>
+                      {divisions.map((d) => <option key={d}>{d}</option>)}
+                    </select>
+                  </>
+                )}
+              </div>
+            );
+          })}
+          <p><Link href={`/account/bowlers/new?next=/register/${t.slug}`}>+ Add another bowler</Link></p>
+          {adult && !!t.allow_youth && minorIds.length > 0 && (
+            <div className="card" style={{ background: "var(--card-2)" }}>
+              <h3>Youth waiver</h3>
+              <p className="hint">Only needed if you're registering a bowler under 18. A parent or legal guardian completes it.</p>
+              <div style={{ whiteSpace: "pre-wrap", maxHeight: 220, overflowY: "auto", border: "1px solid var(--line)", borderRadius: 9, padding: ".75rem", fontSize: ".9rem" }}>
+                {t.youth_waiver || DEFAULT_YOUTH_WAIVER}
+              </div>
+              <label className="inline">
+                <input type="checkbox" name="waiver_agree" />
+                <span>I'm the parent or legal guardian of each bowler under 18 that I've checked, and I agree to this waiver for them.</span>
+              </label>
+              <label htmlFor="waiver_name">Parent or guardian's full name, typed as your signature</label>
+              <input id="waiver_name" name="waiver_name" autoComplete="name" />
+            </div>
+          )}
+          <h3 style={{ marginTop: "1rem" }}>How would you like to pay?</h3>
+          {choices.length === 0 && <div className="alert info">Online payment isn't set up yet. Please contact the tournament director.</div>}
+          {choices.map((c, i) => (
+            <label key={c.id} className="inline card" style={{ margin: "0 0 .5rem", cursor: "pointer" }}>
+              <input type="radio" name="pay_with" value={c.id} defaultChecked={i === 0} required />
+              <span><strong>{c.label}</strong><br /><span className="hint">{c.hint}</span></span>
+            </label>
+          ))}
+          <label className="inline">
+            <input type="checkbox" name="consent" required />
+            <span>
+              {adult
+                ? "I agree to the tournament rules and refund policy for each bowler I've checked."
+                : "I'm the parent or legal guardian of each bowler under 18 I've checked. I give permission for them to compete, and I agree to the tournament rules and refund policy."}
+            </span>
+          </label>
+          <div className="form-actions">
+            <button className="btn gold block" type="submit" disabled={!open || choices.length === 0}>Continue to payment</button>
+          </div>
+          <p className="hint" style={{ marginTop: ".6rem" }}>
+            Card payments happen on Stripe's secure page. Card details never touch this site.
+          </p>
+        </form>
+      )}
+    </div>
+  );
+}

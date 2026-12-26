@@ -1,0 +1,61 @@
+import type { Bowler } from "@/lib/types";
+
+export default function BowlerForm({
+  action,
+  bowler,
+  next,
+  submitLabel,
+}: {
+  action: (fd: FormData) => Promise<void>;
+  bowler?: Bowler;
+  next?: string;
+  submitLabel: string;
+}) {
+  return (
+    <form action={action} className="card">
+      {bowler && <input type="hidden" name="id" value={bowler.id} />}
+      {next && <input type="hidden" name="next" value={next} />}
+      <div className="grid two">
+        <div>
+          <label htmlFor="first_name">First name</label>
+          <input id="first_name" name="first_name" defaultValue={bowler?.first_name} required />
+        </div>
+        <div>
+          <label htmlFor="last_name">Last name</label>
+          <input id="last_name" name="last_name" defaultValue={bowler?.last_name} required />
+        </div>
+        <div>
+          <label htmlFor="date_of_birth">Date of birth <span className="hint">(sets the age division)</span></label>
+          <input id="date_of_birth" name="date_of_birth" type="date" defaultValue={bowler?.date_of_birth} required />
+        </div>
+        <div>
+          <label htmlFor="category">Bowls in</label>
+          <select id="category" name="category" defaultValue={bowler?.category ?? ""} required>
+            <option value="" disabled>Choose…</option>
+            <option value="Boys">Boys / Men</option>
+            <option value="Girls">Girls / Women</option>
+          </select>
+        </div>
+        <div>
+          <label htmlFor="usbc_id">USBC member ID <span className="hint">(optional)</span></label>
+          <input id="usbc_id" name="usbc_id" defaultValue={bowler?.usbc_id ?? ""} placeholder="e.g. 1234-56789" />
+        </div>
+        <div>
+          <label htmlFor="average">Entering average <span className="hint">(optional)</span></label>
+          <input id="average" name="average" type="number" min={0} max={300} defaultValue={bowler?.average ?? ""} />
+        </div>
+        <div>
+          <label htmlFor="graduation_year">High school graduation year <span className="hint">(optional)</span></label>
+          <input id="graduation_year" name="graduation_year" type="number" min={2020} max={2045} defaultValue={bowler?.graduation_year ?? ""} />
+        </div>
+      </div>
+      <p className="hint" style={{ marginTop: "0.8rem" }}>
+        We only ask for what the tournament needs. Bowlers under 18 don't get their own logins; the parent or guardian
+        manages everything from this account. Adults bowling in adult events can add themselves here too.
+      </p>
+      <div className="form-actions">
+        <button className="btn" type="submit">{submitLabel}</button>
+      </div>
+    </form>
+  );
+}

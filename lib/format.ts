@@ -1,0 +1,88 @@
+export function money(cents: number) {
+  return (cents / 100).toLocaleString("en-US", { style: "currency", currency: "USD" });
+}
+
+export function dateLabel(iso: string | null | undefined) {
+  if (!iso) return "";
+  const d = new Date(iso.length === 10 ? iso + "T12:00:00" : iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  return d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" });
+}
+
+export function dateRange(start: string, end?: string | null) {
+  if (!end || end === start) return dateLabel(start);
+  return `${dateLabel(start)} to ${dateLabel(end)}`;
+}
+
+// USBC youth age is based on age as of August 1 (the start of the bowling season).
+export function ageOnAugustFirst(dob: string, seasonStartYear: number) {
+  const birth = new Date(dob + "T12:00:00");
+  const ref = new Date(`${seasonStartYear}-08-01T12:00:00`);
+  let age = ref.getFullYear() - birth.getFullYear();
+  const m = ref.getMonth() - birth.getMonth();
+  if (m < 0 || (m === 0 && ref.getDate() < birth.getDate())) age--;
+  return age;
+}
+
+export function seasonStartYearFor(dateIso: string) {
+  const d = new Date(dateIso + "T12:00:00");
+  return d.getMonth() >= 7 ? d.getFullYear() : d.getFullYear() - 1;
+}
+
+export function divisionsOf(t: { divisions: string }) {
+  return t.divisions
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+export function publicName(first: string, last: string) {
+  return `${first} ${last.charAt(0)}.`;
+}
+
+export function slugify(s: string) {
+  return s
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 60);
+}
+
+export function back(path: string, msg: string, kind: "error" | "ok" = "error") {
+  const sep = path.includes("?") ? "&" : "?";
+  return `${path}${sep}${kind}=${encodeURIComponent(msg)}`;
+}
+
+// Jr Gold style suggestion: the youngest "U" division the bowler qualifies for, matching Boys/Girls.
+export function suggestDivision(divisions: string[], age: number, category: string) {
+  const split = divisions.some((d) => /boys|girls/i.test(d));
+  const fits = (d: string) => !split || d.toLowerCase().includes(category.toLowerCase());
+  const matches = divisions
+    .map((d) => ({ d, n: Number(/U(\d+)/i.exec(d)?.[1] ?? NaN) }))
+    .filter((x) => fits(x.d) && !Number.isNaN(x.n) && age < x.n)
+    .sort((a, b) => a.n - b.n);
+  return matches[0]?.d ?? divisions.find(fits) ?? divisions[0];
+}
+
+// Age on a given day (used for adult events, where "under 18" means on the first day of the tournament).
+export function ageOn(dob: string, dayIso: string) {
+  const birth = new Date(dob + "T12:00:00");
+  const ref = new Date(dayIso.slice(0, 10) + "T12:00:00");
+  let age = ref.getFullYear() - birth.getFullYear();
+  const m = ref.getMonth() - birth.getMonth();
+  if (m < 0 || (m === 0 && ref.getDate() < birth.getDate())) age--;
+  return age;
+}
+
+// Draft wording for the director (and ideally a lawyer) to review before use.
+export const DEFAULT_YOUTH_WAIVER = `Parent or guardian consent and release (draft, please review before use)
+
+I am the parent or legal guardian of the bowler named in this registration, who is under 18. I give permission for them to take part in this adult tournament, including bowling alongside and against adults.
+
+I understand that bowling carries some risk of injury, and I accept that risk on the bowler's behalf. I agree that the bowler will follow the tournament rules, the bowling center's rules and the directions of tournament staff.
+
+If the bowler needs urgent medical care and I can't be reached, I allow tournament staff to arrange it.
+
+To the extent the law allows, I release the tournament director, staff and the bowling center from claims arising from the bowler's ordinary participation, except those caused by gross negligence or willful misconduct.
+
+I understand that prize money in an adult event may affect a youth bowler's USBC youth eligibility, and that checking this is my responsibility.`;

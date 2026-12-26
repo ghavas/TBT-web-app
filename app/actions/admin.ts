@@ -1,0 +1,127 @@
+"use server";
+import { redirect } from "next/navigation";
+import { revalidatePath } from "next/cache";
+import { all, get, run } from "@/lib/db";
+import { requireAdmin } from "@/lib/auth";
+import { markEntriesPaid } from "@/lib/data";
+import { back, slugify } from "@/lib/format";
+import { stripeClient } from "@/lib/payments";
+import type { Entry } from "@/lib/types";
+
+const str = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
+
+function readTournament(fd: FormData, here: string) {
+  const fee = Number(str(fd, "entry_fee").replace(/[$,]/g, ""));
+  const t = {
+    name: str(fd, "name"),
+    start_date: str(fd, "start_date"),
+    end_date: str(fd, "end_date") || null,
+    center_name: str(fd, "center_name"),
+    center_address: str(fd, "center_address") || null,
+    description: str(fd, "description") || null,
+    entry_fee_cents: Math.round(fee * 100),
+    capacity: str(fd, "capacity") ? Number(str(fd, "capacity")) : null,
+    divisions: str(fd, "divisions"),
+    games: Number(str(fd, "games") || 6),
+    status: str(fd, "status") || "draft",
+    registration_closes: str(fd, "registration_closes") || null,
+    jr_gold_spots: str(fd, "jr_gold_spots") || null,
+    scholarship_info: str(fd, "scholarship_info") || null,
+    live_scoring: fd.get("live_scoring") === "on" ? 1 : 0,
+    format: str(fd, "format") || null,
+    kind: str(fd, "kind") === "adult" ? "adult" : "youth",
+    allow_youth: fd.get("allow_youth") === "on" ? 1 : 0,
+    youth_waiver: str(fd, "youth_waiver") || null,
+  };
+  if (!t.name) redirect(back(here, "Give the tournament a name."));
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(t.start_date)) redirect(back(here, "Choose a start date."));
+  if (!t.center_name) redirect(back(here, "Enter the bowling center."));
+  if (!Number.isFinite(fee) || fee < 0) redirect(back(here, "Enter the entry fee in dollars, like 75."));
+  if (!t.divisions) redirect(back(here, "List at least one division."));
+  if (!["draft", "open", "closed", "completed"].includes(t.status)) t.status = "draft";
+  if (!Number.isInteger(t.games) || t.games < 1 || t.games > 30) redirect(back(here, "Games must be between 1 and 30."));
+  if (t.capacity !== null && (!Number.isInteger(t.capacity) || t.capacity < 1)) redirect(back(here, "Capacity must be a whole number."));
+  return t;
+}
+
+export async function saveTournament(fd: FormData) {
+  await requireAdmin();
+  const id = Number(fd.get("id") || 0);
+  const here = id ? `/admin/tournaments/${id}/edit` : "/admin/tournaments/new";
+  const t = readTournament(fd, here);
+  const cols = Object.keys(t) as (keyof typeof t)[];
+  if (id) {
+    await run(`UPDATE tournaments SET ${cols.map((c) => `${c} = ?`).join(", ")} WHERE id = ?`, [...cols.map((c) => t[c]), id]);
+    revalidatePath("/");
+    redirect(`/admin/tournaments/${id}?ok=${encodeURIComponent("Tournament saved.")}`);
+  }
+  let slug = slugify(`${t.name} ${t.start_date.slice(0, 4)}`);
+  if (await get("SELECT id FROM tournaments WHERE slug = ?", [slug])) slug = `${slug}-${Date.now().toString(36)}`;
+  const { lastId } = await run(
+    `INSERT INTO tournaments (slug, ${cols.join(", ")}) VALUES (?, ${cols.map(() => "?").join(", ")})`,
+    [slug, ...cols.map((c) => t[c])],
+  );
+  revalidatePath("/");
+  redirect(`/admin/tournaments/${lastId}?ok=${encodeURIComponent("Tournament created.")}`);
+}
+
+export async function setEntryStatus(fd: FormData) {
+  await requireAdmin();
+  const id = Number(fd.get("id"));
+  const action = str(fd, "action");
+  const backTo = str(fd, "back") || "/admin";
+  const e = await get<Entry>("SELECT * FROM entries WHERE id = ?", [id]);
+  if (!e) redirect(backTo);
+
+  if (action === "venmo" || action === "cashapp" || action === "zelle") {
+    // Mark every entry in the same order (same payment code) as paid.
+    const ids = e.payment_ref
+      ? (await all<{ id: number }>("SELECT id FROM entries WHERE payment_ref = ? AND status = 'pending'", [e.payment_ref])).map((r) => r.id)
+      : [id];
+    await markEntriesPaid(ids, action);
+    redirect(back(backTo, `${ids.length === 1 ? "Entry" : `${ids.length} entries`} marked paid${e.payment_ref ? ` for code ${e.payment_ref}` : ""}.`, "ok"));
+  }
+  if (action === "cash" || action === "check" || action === "comp") {
+    if (action === "comp") await run("UPDATE entries SET amount_cents = 0 WHERE id = ?", [id]);
+    await markEntriesPaid([id], action);
+    redirect(back(backTo, "Entry marked paid.", "ok"));
+  }
+  if (action === "cancel") {
+    await run("UPDATE entries SET status = 'cancelled' WHERE id = ?", [id]);
+    redirect(back(backTo, "Entry cancelled. No money was refunded.", "ok"));
+  }
+  if (action === "refund") {
+    if (e.status !== "paid") redirect(back(backTo, "Only paid entries can be refunded."));
+    if (e.payment_method === "card") {
+      const stripe = stripeClient();
+      if (!stripe || !e.stripe_payment_intent) redirect(back(backTo, "Stripe isn't connected, so refund this in your Stripe dashboard."));
+      await stripe.refunds.create({ payment_intent: e.stripe_payment_intent, amount: e.amount_cents });
+    }
+    await run("UPDATE entries SET status = 'refunded' WHERE id = ?", [id]);
+    const how = e.payment_method === "venmo" ? "in Venmo" : e.payment_method === "cashapp" ? "in Cash App" : e.payment_method === "zelle" ? "with Zelle" : "by cash or check";
+    redirect(back(backTo, e.payment_method === "card" ? "Refund sent to the card on Stripe." : `Marked refunded. Send the money back ${how} yourself.`, "ok"));
+  }
+  redirect(backTo);
+}
+
+export async function setScorekeeper(fd: FormData) {
+  await requireAdmin();
+  const email = str(fd, "email").toLowerCase();
+  const makeKeeper = str(fd, "action") === "add";
+  const user = await get<{ id: number; first_name: string }>("SELECT id, first_name FROM users WHERE email = ?", [email]);
+  if (!user) redirect(back("/admin/staff", "No account uses that email yet. Ask them to create an account first, then add them here."));
+  await run("UPDATE users SET role = ? WHERE id = ?", [makeKeeper ? "scorekeeper" : "member", user.id]);
+  redirect(back("/admin/staff", makeKeeper ? `${user.first_name} can now enter scores.` : `${user.first_name} is no longer a scorekeeper.`, "ok"));
+}
+
+export async function saveAssignments(fd: FormData) {
+  await requireAdmin();
+  const backTo = str(fd, "back") || "/admin";
+  for (const [k, v] of fd.entries()) {
+    const m = /^(squad|lane|note)_(\d+)$/.exec(k);
+    if (!m) continue;
+    const col = m[1] === "note" ? "admin_note" : m[1];
+    await run(`UPDATE entries SET ${col} = ? WHERE id = ?`, [String(v).trim() || null, Number(m[2])]);
+  }
+  redirect(back(backTo, "Squads and lanes saved.", "ok"));
+}

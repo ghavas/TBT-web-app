@@ -1,0 +1,110 @@
+// Database tables. They are created automatically the first time the app runs.
+export const SCHEMA = `
+CREATE TABLE IF NOT EXISTS users (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  email TEXT NOT NULL UNIQUE COLLATE NOCASE,
+  password_hash TEXT NOT NULL,
+  first_name TEXT NOT NULL,
+  last_name TEXT NOT NULL,
+  phone TEXT,
+  role TEXT NOT NULL DEFAULT 'member',
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS bowlers (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  first_name TEXT NOT NULL,
+  last_name TEXT NOT NULL,
+  date_of_birth TEXT NOT NULL,
+  category TEXT NOT NULL,
+  usbc_id TEXT,
+  average INTEGER,
+  graduation_year INTEGER,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS bowlers_user ON bowlers(user_id);
+
+CREATE TABLE IF NOT EXISTS tournaments (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  slug TEXT NOT NULL UNIQUE,
+  name TEXT NOT NULL,
+  start_date TEXT NOT NULL,
+  end_date TEXT,
+  center_name TEXT NOT NULL,
+  center_address TEXT,
+  description TEXT,
+  entry_fee_cents INTEGER NOT NULL,
+  capacity INTEGER,
+  divisions TEXT NOT NULL,
+  games INTEGER NOT NULL DEFAULT 6,
+  status TEXT NOT NULL DEFAULT 'draft',
+  registration_closes TEXT,
+  jr_gold_spots TEXT,
+  scholarship_info TEXT,
+  live_scoring INTEGER NOT NULL DEFAULT 1,
+  format TEXT,
+  kind TEXT NOT NULL DEFAULT 'youth',
+  allow_youth INTEGER NOT NULL DEFAULT 1,
+  youth_waiver TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS entries (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  tournament_id INTEGER NOT NULL REFERENCES tournaments(id) ON DELETE CASCADE,
+  bowler_id INTEGER NOT NULL REFERENCES bowlers(id) ON DELETE CASCADE,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  division TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'pending',
+  amount_cents INTEGER NOT NULL,
+  payment_method TEXT,
+  stripe_session_id TEXT,
+  stripe_payment_intent TEXT,
+  payment_ref TEXT,
+  paid_at TEXT,
+  consent_at TEXT,
+  squad TEXT,
+  lane TEXT,
+  admin_note TEXT,
+  waiver_name TEXT,
+  waiver_at TEXT,
+  waiver_text TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE (tournament_id, bowler_id)
+);
+CREATE INDEX IF NOT EXISTS entries_tournament ON entries(tournament_id);
+CREATE INDEX IF NOT EXISTS entries_session ON entries(stripe_session_id);
+
+CREATE TABLE IF NOT EXISTS games (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  entry_id INTEGER NOT NULL REFERENCES entries(id) ON DELETE CASCADE,
+  game_number INTEGER NOT NULL,
+  rolls TEXT,
+  score INTEGER NOT NULL DEFAULT 0,
+  complete INTEGER NOT NULL DEFAULT 0,
+  updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+  UNIQUE (entry_id, game_number)
+);
+
+CREATE TABLE IF NOT EXISTS password_resets (
+  token_hash TEXT PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  expires_at TEXT NOT NULL,
+  used INTEGER NOT NULL DEFAULT 0
+);
+`;
+
+// Changes for databases made by an earlier version. Each runs once; errors mean it already ran.
+export const MIGRATIONS = [
+  "ALTER TABLE entries ADD COLUMN payment_ref TEXT",
+  "CREATE INDEX IF NOT EXISTS entries_ref ON entries(payment_ref)",
+  "ALTER TABLE tournaments ADD COLUMN format TEXT",
+  "ALTER TABLE tournaments ADD COLUMN kind TEXT NOT NULL DEFAULT 'youth'",
+  "ALTER TABLE tournaments ADD COLUMN allow_youth INTEGER NOT NULL DEFAULT 1",
+  "ALTER TABLE tournaments ADD COLUMN youth_waiver TEXT",
+  "ALTER TABLE entries ADD COLUMN waiver_name TEXT",
+  "ALTER TABLE entries ADD COLUMN waiver_at TEXT",
+  "ALTER TABLE entries ADD COLUMN waiver_text TEXT",
+  "ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'member'",
+];

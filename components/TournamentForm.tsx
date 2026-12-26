@@ -1,0 +1,67 @@
+import type { Tournament } from "@/lib/types";
+import { DEFAULT_YOUTH_WAIVER } from "@/lib/format";
+
+const DEFAULT_DIVISIONS = "U12, U15, U18, U20";
+
+export default function TournamentForm({ action, t }: { action: (fd: FormData) => Promise<void>; t?: Tournament }) {
+  return (
+    <form action={action} className="card">
+      {t && <input type="hidden" name="id" value={t.id} />}
+      <label htmlFor="kind">Type</label>
+      <select id="kind" name="kind" defaultValue={t?.kind ?? "youth"}>
+        <option value="youth">Youth tournament (youth page)</option>
+        <option value="adult">Adult tournament (adult page)</option>
+      </select>
+      <label htmlFor="name">Tournament name</label>
+      <input id="name" name="name" defaultValue={t?.name} required placeholder="Spring Scholarship Classic" />
+      <div className="grid two">
+        <div><label htmlFor="start_date">Start date</label><input id="start_date" name="start_date" type="date" defaultValue={t?.start_date} required /></div>
+        <div><label htmlFor="end_date">End date <span className="hint">(if more than one day)</span></label><input id="end_date" name="end_date" type="date" defaultValue={t?.end_date ?? ""} /></div>
+        <div><label htmlFor="center_name">Bowling center</label><input id="center_name" name="center_name" defaultValue={t?.center_name} required /></div>
+        <div><label htmlFor="center_address">Center address</label><input id="center_address" name="center_address" defaultValue={t?.center_address ?? ""} /></div>
+        <div><label htmlFor="entry_fee">Entry fee per bowler ($)</label><input id="entry_fee" name="entry_fee" inputMode="decimal" defaultValue={t ? (t.entry_fee_cents / 100).toString() : ""} required /></div>
+        <div><label htmlFor="capacity">Spots available <span className="hint">(blank for no limit)</span></label><input id="capacity" name="capacity" type="number" min={1} defaultValue={t?.capacity ?? ""} /></div>
+        <div><label htmlFor="games">Games per bowler</label><input id="games" name="games" type="number" min={1} max={30} defaultValue={t?.games ?? 6} /></div>
+        <div><label htmlFor="registration_closes">Registration closes</label><input id="registration_closes" name="registration_closes" type="datetime-local" defaultValue={t?.registration_closes ?? ""} /></div>
+      </div>
+      <label htmlFor="format">Format</label>
+      <input id="format" name="format" defaultValue={t?.format ?? ""} placeholder="e.g. 6 games scratch, standings by age division" />
+      <label htmlFor="divisions">Divisions <span className="hint">(separate with commas; standings are kept per division)</span></label>
+      <input id="divisions" name="divisions" defaultValue={t?.divisions ?? DEFAULT_DIVISIONS} required />
+      <p className="hint">Age divisions such as U12, U15, U18, U20, with Boys and Girls if you split them. For an event without divisions, enter one, such as Open.</p>
+      <label htmlFor="description">Details for families</label>
+      <textarea id="description" name="description" defaultValue={t?.description ?? ""} placeholder="Check-in time, squad times, oil pattern, dress code, refund policy…" />
+      <label htmlFor="scholarship_info">Scholarship awards</label>
+      <input id="scholarship_info" name="scholarship_info" defaultValue={t?.scholarship_info ?? ""} placeholder="e.g. 1 in 4 entries cashes in scholarship dollars" />
+      <label htmlFor="jr_gold_spots">Junior Gold spots</label>
+      <input id="jr_gold_spots" name="jr_gold_spots" defaultValue={t?.jr_gold_spots ?? ""} placeholder="e.g. Top 10% in each division earn a spot at Junior Gold" />
+      <details className="card" style={{ background: "var(--card-2)", marginTop: "1rem" }}>
+        <summary><strong>Adult tournaments: youth bowlers and waiver</strong></summary>
+        <label className="inline">
+          <input type="checkbox" name="allow_youth" defaultChecked={t ? !!t.allow_youth : true} />
+          <span>Let bowlers under 18 enter adult tournaments with a parent or guardian waiver</span>
+        </label>
+        <label htmlFor="youth_waiver">Youth waiver wording <span className="hint">(the draft below needs your review, ideally a lawyer's)</span></label>
+        <textarea id="youth_waiver" name="youth_waiver" defaultValue={t?.youth_waiver ?? DEFAULT_YOUTH_WAIVER} style={{ minHeight: 220 }} />
+      </details>
+      <div className="grid two">
+        <div>
+          <label htmlFor="status">Status</label>
+          <select id="status" name="status" defaultValue={t?.status ?? "draft"}>
+            <option value="draft">Draft (hidden from families)</option>
+            <option value="open">Registration open</option>
+            <option value="closed">Registration closed</option>
+            <option value="completed">Completed</option>
+          </select>
+        </div>
+        <div>
+          <label className="inline" style={{ marginTop: "2.2rem" }}>
+            <input type="checkbox" name="live_scoring" defaultChecked={t ? !!t.live_scoring : true} />
+            <span>Show a public live scores page</span>
+          </label>
+        </div>
+      </div>
+      <div className="form-actions"><button className="btn" type="submit">{t ? "Save changes" : "Create tournament"}</button></div>
+    </form>
+  );
+}
