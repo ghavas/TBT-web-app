@@ -128,3 +128,58 @@ export async function tournamentStats(tournamentId: number) {
   );
   return { paid: r?.paid ?? 0, pending: r?.pending ?? 0, cancelled: r?.cancelled ?? 0, revenue: r?.revenue ?? 0, manual: r?.manual ?? 0 };
 }
+
+// Tournament stats for a bowler: every game scored in paid entries at your tournaments.
+export type BowlerStats = {
+  bowler_id: number;
+  tournaments: number;
+  games: number;
+  pins: number;
+  high_game: number | null;
+  average: number | null;
+};
+
+export async function statsForBowlers(bowlerIds: number[]): Promise<Map<number, BowlerStats>> {
+  const out = new Map<number, BowlerStats>();
+  if (!bowlerIds.length) return out;
+  const rows = await all<{ bowler_id: number; tournaments: number; games: number; pins: number; high_game: number | null }>(
+    `SELECT e.bowler_id, COUNT(DISTINCT e.tournament_id) AS tournaments, COUNT(g.id) AS games,
+            COALESCE(SUM(g.score), 0) AS pins, MAX(g.score) AS high_game
+     FROM entries e JOIN games g ON g.entry_id = e.id
+     WHERE e.status = 'paid' AND e.bowler_id IN (${bowlerIds.map(() => "?").join(",")})
+     GROUP BY e.bowler_id`,
+    bowlerIds,
+  );
+  for (const r of rows) {
+    out.set(r.bowler_id, { ...r, average: r.games ? Math.round((r.pins / r.games) * 10) / 10 : null });
+  }
+  return out;
+}
+
+export type TournamentLine = { bowler_id: number; name: string; slug: string; start_date: string; games: number; pins: number; high_game: number };
+
+export async function tournamentLinesForBowlers(bowlerIds: number[]) {
+  if (!bowlerIds.length) return [];
+  return all<TournamentLine>(
+    `SELECT e.bowler_id, t.name, t.slug, t.start_date, COUNT(g.id) AS games, SUM(g.score) AS pins, MAX(g.score) AS high_game
+     FROM entries e JOIN games g ON g.entry_id = e.id JOIN tournaments t ON t.id = e.tournament_id
+     WHERE e.status = 'paid' AND e.bowler_id IN (${bowlerIds.map(() => "?").join(",")})
+     GROUP BY e.id ORDER BY t.start_date DESC`,
+    bowlerIds,
+  );
+}
+
+export type ExternalEvent = {
+  id: number; name: string; state: string; city: string | null; center_name: string | null;
+  start_date: string; end_date: string | null; url: string; notes: string | null;
+};
+
+export const EXTERNAL_STATES = ["PA", "NJ", "NY"] as const;
+
+export async function listExternalEvents(opts: { upcomingOnly?: boolean } = {}) {
+  const today = new Date().toISOString().slice(0, 10);
+  return all<ExternalEvent>(
+    `SELECT * FROM external_events ${opts.upcomingOnly ? "WHERE COALESCE(end_date, start_date) >= ?" : ""} ORDER BY start_date ASC, name`,
+    opts.upcomingOnly ? [today] : [],
+  );
+}

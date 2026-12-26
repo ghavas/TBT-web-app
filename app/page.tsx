@@ -43,6 +43,9 @@ export default async function Landing() {
           </Link>
         ))}
       </div>
+      <p className="meta" style={{ textAlign: "center", marginTop: "1.2rem" }}>
+        Looking for more? See <Link href="/other-tournaments">other tournaments in PA, NJ and NY</Link>.
+      </p>
     </>
   );
 }

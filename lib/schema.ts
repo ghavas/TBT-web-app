@@ -58,6 +58,19 @@ CREATE TABLE IF NOT EXISTS flyers (
   data BLOB NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS external_events (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  state TEXT NOT NULL,
+  city TEXT,
+  center_name TEXT,
+  start_date TEXT NOT NULL,
+  end_date TEXT,
+  url TEXT NOT NULL,
+  notes TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
 CREATE TABLE IF NOT EXISTS entries (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   tournament_id INTEGER NOT NULL REFERENCES tournaments(id) ON DELETE CASCADE,

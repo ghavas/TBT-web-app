@@ -2,7 +2,7 @@ import Link from "next/link";
 import Flash from "@/components/Flash";
 import StatusBadge from "@/components/StatusBadge";
 import { isAdmin, requireUser } from "@/lib/auth";
-import { bowlersFor, entriesForUser } from "@/lib/data";
+import { bowlersFor, entriesForUser, statsForBowlers, tournamentLinesForBowlers } from "@/lib/data";
 import { ageOnAugustFirst, dateLabel, money, seasonStartYearFor } from "@/lib/format";
 import { updateProfile } from "../actions/bowlers";
 import { METHOD_LABELS } from "@/lib/manualpay";
@@ -14,6 +14,9 @@ export default async function Account({ searchParams }: { searchParams: Promise<
   const user = await requireUser("/account");
   const [bowlers, entries] = await Promise.all([bowlersFor(user.id), entriesForUser(user.id)]);
   const season = seasonStartYearFor(new Date().toISOString().slice(0, 10));
+  const ids = bowlers.map((b) => b.id);
+  const [stats, lines] = await Promise.all([statsForBowlers(ids), tournamentLinesForBowlers(ids)]);
+  const anyStats = bowlers.some((b) => stats.get(b.id));
 
   return (
     <>
@@ -40,7 +43,7 @@ export default async function Account({ searchParams }: { searchParams: Promise<
           <div className="table-wrap">
             <table>
               <thead>
-                <tr><th>Name</th><th>Bowls in</th><th>Age Aug 1, {season}</th><th>Average</th><th></th></tr>
+                <tr><th>Name</th><th>Bowls in</th><th>Age Aug 1, {season}</th><th>Entering average</th><th>Tournament average</th><th></th></tr>
               </thead>
               <tbody>
                 {bowlers.map((b) => (
@@ -49,6 +52,7 @@ export default async function Account({ searchParams }: { searchParams: Promise<
                     <td>{b.category}</td>
                     <td>{ageOnAugustFirst(b.date_of_birth, season)}</td>
                     <td>{b.average ?? "-"}</td>
+                    <td><strong>{stats.get(b.id)?.average ?? "-"}</strong></td>
                     <td><Link href={`/account/bowlers/${b.id}`}>Edit</Link></td>
                   </tr>
                 ))}
@@ -57,6 +61,48 @@ export default async function Account({ searchParams }: { searchParams: Promise<
           </div>
         )}
       </div>
+
+      {bowlers.length > 0 && (
+        <div className="card">
+          <h2>Tournament stats</h2>
+          <p className="hint">Averages across every game bowled at True Bowling Tournaments events, updated as final scores are entered.</p>
+          {!anyStats ? (
+            <p className="meta">Stats show here after a bowler's first tournament scores are in.</p>
+          ) : (
+            bowlers.map((b) => {
+              const s = stats.get(b.id);
+              if (!s) return null;
+              const mine = lines.filter((l) => l.bowler_id === b.id);
+              return (
+                <div key={b.id} style={{ marginBottom: "1rem" }}>
+                  <h3>{b.first_name} {b.last_name}</h3>
+                  <div className="grid four" style={{ marginBottom: ".6rem" }}>
+                    <div className="stat"><div className="v">{s.average}</div><div className="l">Tournament average</div></div>
+                    <div className="stat"><div className="v">{s.tournaments}</div><div className="l">Tournaments</div></div>
+                    <div className="stat"><div className="v">{s.games}</div><div className="l">Games</div></div>
+                    <div className="stat"><div className="v">{s.high_game}</div><div className="l">High game</div></div>
+                  </div>
+                  <div className="table-wrap">
+                    <table>
+                      <thead><tr><th>Tournament</th><th className="num">Games</th><th className="num">Average</th><th className="num">High</th></tr></thead>
+                      <tbody>
+                        {mine.map((l) => (
+                          <tr key={l.slug}>
+                            <td><Link href={`/tournaments/${l.slug}/live`}>{l.name}</Link><div className="meta">{dateLabel(l.start_date)}</div></td>
+                            <td className="num">{l.games}</td>
+                            <td className="num">{Math.round((l.pins / l.games) * 10) / 10}</td>
+                            <td className="num">{l.high_game}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+      )}
 
       <div className="card">
         <h2>My entries</h2>

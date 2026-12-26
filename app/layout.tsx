@@ -24,6 +24,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <nav className="nav">
               <Link href="/youth">Youth Tournaments</Link>
               <Link href="/adult">Adult Tournaments</Link>
+              <Link href="/other-tournaments">Other Tournaments</Link>
               {user ? (
                 <>
                   <Link href="/account">My account</Link>

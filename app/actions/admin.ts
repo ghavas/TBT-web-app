@@ -154,3 +154,39 @@ export async function saveAssignments(fd: FormData) {
   }
   redirect(back(backTo, "Squads and lanes saved.", "ok"));
 }
+
+// Outside tournaments (links to other events in PA, NJ and NY).
+export async function saveExternalEvent(fd: FormData) {
+  await requireAdmin();
+  const id = Number(fd.get("id") || 0);
+  const here = "/admin/external" + (id ? `?edit=${id}` : "");
+  const name = str(fd, "name");
+  const state = str(fd, "state").toUpperCase();
+  const start = str(fd, "start_date");
+  const end = str(fd, "end_date") || null;
+  let url = str(fd, "url");
+  if (url && !/^https?:\/\//i.test(url)) url = "https://" + url;
+  if (!name) redirect(back(here, "Give the event a name."));
+  if (!["PA", "NJ", "NY"].includes(state)) redirect(back(here, "Choose PA, NJ or NY."));
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(start)) redirect(back(here, "Choose the start date."));
+  try {
+    const u = new URL(url);
+    if (u.protocol !== "https:" && u.protocol !== "http:") throw new Error();
+  } catch {
+    redirect(back(here, "Enter the event's web address, like https://example.com/event."));
+  }
+  const vals = [name, state, str(fd, "city") || null, str(fd, "center_name") || null, start, end, url, str(fd, "notes") || null];
+  if (id) {
+    await run("UPDATE external_events SET name=?, state=?, city=?, center_name=?, start_date=?, end_date=?, url=?, notes=? WHERE id=?", [...vals, id]);
+  } else {
+    await run("INSERT INTO external_events (name, state, city, center_name, start_date, end_date, url, notes) VALUES (?,?,?,?,?,?,?,?)", vals);
+  }
+  revalidatePath("/other-tournaments");
+  redirect(back("/admin/external", id ? "Event updated." : "Event added.", "ok"));
+}
+
+export async function deleteExternalEvent(fd: FormData) {
+  await requireAdmin();
+  await run("DELETE FROM external_events WHERE id = ?", [Number(fd.get("id"))]);
+  redirect(back("/admin/external", "Event removed.", "ok"));
+}

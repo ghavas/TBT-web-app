@@ -8,6 +8,7 @@ const TABS = [
   { href: "/scorekeeper", label: "Enter scores" },
   { href: "/admin/accounts", label: "Families and bowlers" },
   { href: "/admin/staff", label: "Scorekeepers" },
+  { href: "/admin/external", label: "Other tournaments" },
 ];
 
 // Marks every admin page. The .admin-area class also switches the page to the admin colors (see globals.css).

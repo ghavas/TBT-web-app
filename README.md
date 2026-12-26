@@ -19,6 +19,7 @@ Registration, online payment, an admin dashboard and live scoring for youth scho
 - Browse tournaments, see spots left, register several bowlers at once, and pay with Venmo, Cash App or Zelle (or a card through Stripe, if you ever turn it on). The age division is suggested from the bowler's age on August 1, the way USBC youth ages work.
 - Venmo, Cash App and Zelle: the family gets a payment code like TBT-7K3QX, your handle, the exact amount and a button to open the app. They put the code in the payment note. The spot is held for 3 days (you can change this).
 - A public entry list for each event: every registered bowler by division (full names for signed-in visitors, first name and last initial for everyone else), marked Paid or Unpaid. Cancelled and refunded entries drop off.
+- Tournament stats on each family's account page: every bowler's tournament average across all games bowled at your events, plus tournaments entered, games and high game, with a line for each tournament.
 - "My account" shows every entry and its payment status, with a Pay now button for anything unpaid.
 - Password reset by email.
 
@@ -30,6 +31,10 @@ Registration, online payment, an admin dashboard and live scoring for youth scho
 - Mark walk-in payments as cash, check or free entry; cancel; record refunds (you send the money back in the app).
 - Download entries as a spreadsheet (CSV).
 - Families and bowlers list with search.
+
+**Other tournaments**
+- A public Other Tournaments page with links to events run by other organizers in PA, NJ and NY, filterable by state. Past events drop off by themselves.
+- You add, edit and remove them in Admin → Other tournaments.
 
 **Scorekeeper dashboard**
 - A separate, limited dashboard for scorekeepers at /scorekeeper: pick an event, enter or fix final game scores, and see paid bowlers' names, divisions, squads and lanes.
