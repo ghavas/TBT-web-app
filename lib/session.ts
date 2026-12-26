@@ -1,13 +1,14 @@
 import "server-only";
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
+import { sessionSecret } from "./settings";
 
 const COOKIE = "tbt_session";
 const MAX_AGE = 60 * 60 * 24 * 30; // 30 days
 
 function secret() {
-  const s = process.env.SESSION_SECRET;
-  if (!s || s.length < 32) {
+  const s = sessionSecret();
+  if (!s) {
     if (process.env.NODE_ENV === "production") {
       throw new Error("SESSION_SECRET must be set to a random string of at least 32 characters.");
     }

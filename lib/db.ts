@@ -1,5 +1,6 @@
 import "server-only";
 import { createClient, type Client, type InValue } from "@libsql/client";
+import { databaseAuthToken, databaseUrl } from "./settings";
 import { MIGRATIONS, SCHEMA } from "./schema";
 
 // One database for both local testing and production.
@@ -13,8 +14,8 @@ let ready: Promise<void> | undefined;
 function getClient(): Client {
   if (!client) {
     client = createClient({
-      url: (process.env.DATABASE_URL || "file:local.db").trim(),
-      authToken: process.env.DATABASE_AUTH_TOKEN?.trim() || undefined,
+      url: databaseUrl() || "file:local.db",
+      authToken: databaseAuthToken(),
     });
   }
   return client;

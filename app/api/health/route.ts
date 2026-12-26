@@ -1,15 +1,16 @@
 import { createClient } from "@libsql/client";
+import { databaseAuthToken, databaseUrl, sessionSecret } from "../../../lib/settings";
 
 export const dynamic = "force-dynamic";
 
 // Quick setup check: says which settings are present and whether the database answers.
 // Shows no values, only yes/no and the database's error code.
 export async function GET() {
-  const url = process.env.DATABASE_URL || "";
+  const url = databaseUrl();
   const settings = {
     DATABASE_URL: url ? (url.startsWith("libsql://") || url.startsWith("https://") ? "set" : "set, but should start with libsql://") : "missing",
-    DATABASE_AUTH_TOKEN: process.env.DATABASE_AUTH_TOKEN ? "set" : "missing",
-    SESSION_SECRET: (process.env.SESSION_SECRET || "").length >= 32 ? "set" : "missing or shorter than 32 characters",
+    DATABASE_AUTH_TOKEN: databaseAuthToken() ? "set" : "missing",
+    SESSION_SECRET: sessionSecret() ? "set" : "missing or shorter than 32 characters",
     ADMIN_EMAILS: process.env.ADMIN_EMAILS ? "set" : "missing",
     SITE_URL: process.env.SITE_URL ? "set" : "missing",
     payments: ["VENMO_HANDLE", "CASHAPP_CASHTAG", "ZELLE_RECIPIENT"].filter((k) => process.env[k]).length + " of 3 set",
@@ -17,7 +18,7 @@ export async function GET() {
   let database = "not checked";
   if (url) {
     try {
-      const c = createClient({ url: url.trim(), authToken: process.env.DATABASE_AUTH_TOKEN?.trim() || undefined });
+      const c = createClient({ url, authToken: databaseAuthToken() });
       await c.execute("SELECT 1");
       database = "ok";
     } catch (e) {
