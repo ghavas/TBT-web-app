@@ -27,8 +27,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 label="Tournaments"
                 name="Tournaments menu"
                 items={[
-                  { href: "/youth", label: "Youth Tournaments" },
-                  { href: "/adult", label: "Adult Tournaments" },
+                  { href: "/youth", label: "TBT Youth" },
+                  { href: "/adult", label: "TBT Adult" },
                   { href: "/other-tournaments", label: "Other Tournaments" },
                 ]}
               />
