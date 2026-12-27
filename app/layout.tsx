@@ -3,6 +3,7 @@ import Link from "next/link";
 import "./globals.css";
 import { currentUser, isAdmin, isScorekeeper } from "@/lib/auth";
 import { logout } from "./actions/auth";
+import Menu from "@/components/Menu";
 
 export const metadata: Metadata = {
   title: { default: "True Bowling Tournaments", template: "%s | True Bowling Tournaments" },
@@ -22,9 +23,15 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <span className="logo">TrueBowling Tournaments</span>
             </Link>
             <nav className="nav">
-              <Link href="/youth">Youth Tournaments</Link>
-              <Link href="/adult">Adult Tournaments</Link>
-              <Link href="/other-tournaments">Other Tournaments</Link>
+              <Menu
+                label="Tournaments"
+                name="Tournaments menu"
+                items={[
+                  { href: "/youth", label: "Youth Tournaments" },
+                  { href: "/adult", label: "Adult Tournaments" },
+                  { href: "/other-tournaments", label: "Other Tournaments" },
+                ]}
+              />
               {user ? (
                 <>
                   <Link href="/account">My account</Link>

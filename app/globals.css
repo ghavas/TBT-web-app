@@ -168,3 +168,9 @@ main:has(.admin-area) .alert.info { background: #e5edfa; color: #1f3f75; border-
 .menu-list a[aria-current="page"] { font-weight: 700; color: var(--gold); }
 .admin-banner .menu-open { border-color: #fff; }
 .admin-banner .menu-open:focus-visible { outline-color: #fff; }
+
+/* The Tournaments menu in the top bar looks like the other header links. */
+.nav .menu-open { background: none; border: 0; color: #d6deea; font-weight: 400; padding: 0; }
+.nav .menu-open:hover, .nav .menu-open[aria-expanded="true"] { color: var(--gold); }
+.nav .menu-list a { color: var(--text); }
+.nav .menu-list a:hover, .nav .menu-list a:focus-visible { color: var(--text); }
