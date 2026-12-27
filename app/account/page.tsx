@@ -7,7 +7,7 @@ import { ageOnAugustFirst, dateLabel, money, seasonStartYearFor } from "@/lib/fo
 import { updateProfile } from "../actions/bowlers";
 import { METHOD_LABELS } from "@/lib/manualpay";
 
-export const metadata = { title: "My account" };
+export const metadata = { title: "Bowler Account" };
 export const dynamic = "force-dynamic";
 
 export default async function Account({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
@@ -20,11 +20,12 @@ export default async function Account({ searchParams }: { searchParams: Promise<
 
   return (
     <>
-      <h1>Hi, {user.first_name}</h1>
+      <h1>Bowler Account</h1>
+      <p className="meta" style={{ marginTop: "-.5rem" }}>Signed in as {user.first_name} {user.last_name}</p>
       <Flash searchParams={searchParams} />
       {isAdmin(user) && (
         <div className="admin-callout">
-          <div><strong>You&apos;re the tournament director.</strong> This page is your family account, the same one parents see.</div>
+          <div><strong>You&apos;re the tournament director.</strong> This page is your Bowler Account, the same one parents see.</div>
           <div className="row">
             <Link className="btn small" href="/admin">Admin dashboard</Link>
             <Link className="btn small" href="/scorekeeper">Enter scores</Link>
@@ -43,16 +44,22 @@ export default async function Account({ searchParams }: { searchParams: Promise<
           <div className="table-wrap">
             <table>
               <thead>
-                <tr><th>Name</th><th>Bowls in</th><th>Age Aug 1, {season}</th><th>Entering average</th><th>Tournament average</th><th></th></tr>
+                <tr><th>Name</th><th>Bowls in</th><th>Age Aug 1, {season}</th><th>Entering average</th><th>Tournament average</th><th className="num">Games bowled</th><th className="num">Tournaments</th><th>Last tournament</th><th></th></tr>
               </thead>
               <tbody>
                 {bowlers.map((b) => (
                   <tr key={b.id}>
-                    <td>{b.first_name} {b.last_name}</td>
+                    <td>
+                      {b.first_name} {b.last_name}
+                      {b.is_family === 0 && <div><span className="badge pending">Not registered</span></div>}
+                    </td>
                     <td>{b.category}</td>
                     <td>{ageOnAugustFirst(b.date_of_birth, season)}</td>
                     <td>{b.average ?? "-"}</td>
                     <td><strong>{stats.get(b.id)?.average ?? "-"}</strong></td>
+                    <td className="num">{stats.get(b.id)?.games ?? 0}</td>
+                    <td className="num">{stats.get(b.id)?.tournaments ?? 0}</td>
+                    <td>{stats.get(b.id)?.last_date ? dateLabel(stats.get(b.id)!.last_date!) : "-"}</td>
                     <td><Link href={`/account/bowlers/${b.id}`}>Edit</Link></td>
                   </tr>
                 ))}
@@ -76,10 +83,11 @@ export default async function Account({ searchParams }: { searchParams: Promise<
               return (
                 <div key={b.id} style={{ marginBottom: "1rem" }}>
                   <h3>{b.first_name} {b.last_name}</h3>
+                  {s.last_date && <p className="meta" style={{ marginTop: "-.4rem" }}>Last tournament: {dateLabel(s.last_date)}</p>}
                   <div className="grid four" style={{ marginBottom: ".6rem" }}>
                     <div className="stat"><div className="v">{s.average}</div><div className="l">Tournament average</div></div>
                     <div className="stat"><div className="v">{s.tournaments}</div><div className="l">Tournaments</div></div>
-                    <div className="stat"><div className="v">{s.games}</div><div className="l">Games</div></div>
+                    <div className="stat"><div className="v">{s.games}</div><div className="l">Games bowled</div></div>
                     <div className="stat"><div className="v">{s.high_game}</div><div className="l">High game</div></div>
                   </div>
                   <div className="table-wrap">

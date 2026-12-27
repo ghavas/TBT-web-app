@@ -6,7 +6,7 @@ const TABS = [
   { href: "/admin", label: "Dashboard" },
   { href: "/admin/tournaments/new", label: "New tournament" },
   { href: "/scorekeeper", label: "Enter scores" },
-  { href: "/admin/accounts", label: "Families and bowlers" },
+  { href: "/admin/accounts", label: "Bowler accounts" },
   { href: "/admin/staff", label: "Scorekeepers" },
   { href: "/admin/external", label: "Other tournaments" },
 ];
@@ -27,7 +27,7 @@ export default function AdminBar({ name }: { name: string }) {
         <div><strong>Admin</strong> <span>Tournament director: {name}</span></div>
         <Menu
           label={here ? `Menu: ${here.label}` : "Menu"}
-          items={[...TABS.map((t) => ({ ...t, current: t === here })), { href: "/account", label: "My family account" }]}
+          items={[...TABS.map((t) => ({ ...t, current: t === here })), { href: "/account", label: "My Bowler Account" }]}
         />
       </div>
     </div>

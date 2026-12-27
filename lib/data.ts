@@ -53,6 +53,7 @@ export type EntryRow = Entry & {
   usbc_id: string | null;
   average: number | null;
   graduation_year: number | null;
+  is_family: number;
   account_email: string;
   account_first: string;
   account_last: string;
@@ -64,7 +65,7 @@ export type EntryRow = Entry & {
 
 const ENTRY_SELECT = `
   SELECT e.*, b.first_name AS bowler_first, b.last_name AS bowler_last, b.date_of_birth, b.category,
-         b.usbc_id, b.average, b.graduation_year,
+         b.usbc_id, b.average, b.graduation_year, b.is_family,
          u.email AS account_email, u.first_name AS account_first, u.last_name AS account_last, u.phone AS account_phone,
          t.name AS tournament_name, t.slug AS tournament_slug, t.start_date
   FROM entries e
@@ -137,15 +138,16 @@ export type BowlerStats = {
   pins: number;
   high_game: number | null;
   average: number | null;
+  last_date: string | null;
 };
 
 export async function statsForBowlers(bowlerIds: number[]): Promise<Map<number, BowlerStats>> {
   const out = new Map<number, BowlerStats>();
   if (!bowlerIds.length) return out;
-  const rows = await all<{ bowler_id: number; tournaments: number; games: number; pins: number; high_game: number | null }>(
+  const rows = await all<{ bowler_id: number; tournaments: number; games: number; pins: number; high_game: number | null; last_date: string | null }>(
     `SELECT e.bowler_id, COUNT(DISTINCT e.tournament_id) AS tournaments, COUNT(g.id) AS games,
-            COALESCE(SUM(g.score), 0) AS pins, MAX(g.score) AS high_game
-     FROM entries e JOIN games g ON g.entry_id = e.id
+            COALESCE(SUM(g.score), 0) AS pins, MAX(g.score) AS high_game, MAX(t.start_date) AS last_date
+     FROM entries e JOIN games g ON g.entry_id = e.id JOIN tournaments t ON t.id = e.tournament_id
      WHERE e.status = 'paid' AND e.bowler_id IN (${bowlerIds.map(() => "?").join(",")})
      GROUP BY e.bowler_id`,
     bowlerIds,

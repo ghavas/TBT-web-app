@@ -32,7 +32,7 @@ export default async function Staff({ searchParams }: { searchParams: Promise<Re
           <input id="email" name="email" type="email" required placeholder="name@example.com" />
           <button className="btn" type="submit">Add</button>
         </div>
-        <p className="hint">They create a regular account first at Create account, then you add them here.</p>
+        <p className="hint">They create a Bowler Account first at Create account, then you add them here.</p>
       </form>
       <div className="card">
         <h3>Current scorekeepers</h3>

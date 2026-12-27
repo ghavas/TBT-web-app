@@ -190,3 +190,16 @@ export async function deleteExternalEvent(fd: FormData) {
   await run("DELETE FROM external_events WHERE id = ?", [Number(fd.get("id"))]);
   redirect(back("/admin/external", "Event removed.", "ok"));
 }
+
+// A bowler added by someone outside their family shows as Not registered until the director has spoken with the family.
+export async function setBowlerFamily(fd: FormData) {
+  await requireAdmin();
+  const id = Number(fd.get("bowler_id"));
+  const value = String(fd.get("is_family")) === "1" ? 1 : 0;
+  const asked = String(fd.get("back") || "");
+  const here = asked.startsWith("/admin/accounts") ? asked : "/admin/accounts";
+  if (!Number.isInteger(id)) redirect(here);
+  await run("UPDATE bowlers SET is_family = ? WHERE id = ?", [value, id]);
+  revalidatePath("/admin/accounts");
+  redirect(back(here, value ? "Marked as registered with their family." : "Marked as Not registered.", "ok"));
+}

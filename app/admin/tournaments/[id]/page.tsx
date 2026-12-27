@@ -106,6 +106,7 @@ export default async function AdminTournament({
               <tr key={e.id}>
                 <td>
                   <strong>{e.bowler_first} {e.bowler_last}</strong>
+                  {e.is_family === 0 && <> <span className="badge pending">Not registered</span></>}
                   <div className="meta">
                     {e.category}, age {ageOnAugustFirst(e.date_of_birth, season)}
                     {e.average ? ` · ${e.average} avg` : ""}

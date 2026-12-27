@@ -19,11 +19,13 @@ export default async function EditBowler({
   const { id } = await params;
   const bowler = await get<Bowler>("SELECT * FROM bowlers WHERE id = ? AND user_id = ?", [Number(id), user.id]);
   if (!bowler) notFound();
+  const first = await get<{ id: number }>("SELECT MIN(id) AS id FROM bowlers WHERE user_id = ?", [user.id]);
+  const askFamily = bowler.id !== first?.id || bowler.is_family === 0;
   return (
     <div style={{ maxWidth: 720 }}>
       <h1>Edit {bowler.first_name}</h1>
       <Flash searchParams={searchParams} />
-      <BowlerForm action={updateBowler} bowler={bowler} submitLabel="Save changes" />
+      <BowlerForm action={updateBowler} bowler={bowler} submitLabel="Save changes" askFamily={askFamily} />
       <form action={deleteBowler}>
         <input type="hidden" name="id" value={bowler.id} />
         <button className="btn ghost small" type="submit">Remove this bowler</button>

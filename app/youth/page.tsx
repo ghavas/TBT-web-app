@@ -14,12 +14,12 @@ export default async function YouthPage() {
         <div className="eyebrow">True Bowling Tournaments</div>
         <h1>Bowl for scholarships and a Junior Gold spot</h1>
         <p>
-          Compete for scholarship money and spots at the USBC Junior Gold Championships. Create a family account,
+          Compete for scholarship money and spots at the USBC Junior Gold Championships. Create a Bowler Account,
           add your bowlers, and register and pay in a few minutes.
         </p>
         <div className="row">
           <a className="btn gold" href="#upcoming">See upcoming tournaments</a>
-          <Link className="btn ghost" href="/signup">Create a family account</Link>
+          <Link className="btn ghost" href="/signup">Create a Bowler Account</Link>
         </div>
       </section>
       <div className="grid three" style={{ marginBottom: "1.5rem" }}>

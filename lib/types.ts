@@ -18,6 +18,7 @@ export type Bowler = {
   usbc_id: string | null;
   average: number | null;
   graduation_year: number | null;
+  is_family: number;
 };
 
 export type TournamentStatus = "draft" | "open" | "closed" | "completed";

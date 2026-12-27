@@ -129,4 +129,6 @@ export const MIGRATIONS = [
   "ALTER TABLE entries ADD COLUMN waiver_text TEXT",
   "ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'member'",
   "ALTER TABLE tournaments ADD COLUMN flyer_version TEXT",
+  // 1 = family member of the account holder; 0 = added by someone outside the family, shown as Not registered.
+  "ALTER TABLE bowlers ADD COLUMN is_family INTEGER NOT NULL DEFAULT 1",
 ];

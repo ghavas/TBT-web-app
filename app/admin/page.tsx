@@ -16,6 +16,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
   const stats = await Promise.all(tournaments.map((t) => tournamentStats(t.id)));
   const families = await get<{ n: number }>("SELECT COUNT(*) AS n FROM users");
   const bowlers = await get<{ n: number }>("SELECT COUNT(*) AS n FROM bowlers");
+  const unregistered = await get<{ n: number }>("SELECT COUNT(*) AS n FROM bowlers WHERE is_family = 0");
   const totalPaid = stats.reduce((s, x) => s + x.paid, 0);
   const revenue = stats.reduce((s, x) => s + x.revenue, 0);
 
@@ -23,6 +24,12 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
     <>
       <h1>Tournament dashboard</h1>
       <Flash searchParams={searchParams} />
+      {(unregistered?.n ?? 0) > 0 && (
+        <div className="alert info">
+          {unregistered!.n === 1 ? "1 bowler was" : `${unregistered!.n} bowlers were`} added by someone outside their family and {unregistered!.n === 1 ? "is" : "are"} marked Not registered.{" "}
+          <Link href="/admin/accounts?show=unregistered">See who to contact</Link>
+        </div>
+      )}
       {!stripeClient() && manualMethods().length === 0 && (
         <div className="alert info">
           {demoPaymentsAllowed()
@@ -39,7 +46,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
       <div className="grid four" style={{ marginBottom: "1rem" }}>
         <div className="stat"><div className="v">{totalPaid}</div><div className="l">Paid entries</div></div>
         <div className="stat"><div className="v">{money(revenue)}</div><div className="l">Entry fees collected</div></div>
-        <div className="stat"><div className="v">{families?.n ?? 0}</div><div className="l">Family accounts</div></div>
+        <div className="stat"><div className="v">{families?.n ?? 0}</div><div className="l">Bowler accounts</div></div>
         <div className="stat"><div className="v">{bowlers?.n ?? 0}</div><div className="l">Bowlers</div></div>
       </div>
       <div className="card table-wrap">

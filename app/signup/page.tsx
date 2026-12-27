@@ -2,17 +2,17 @@ import Link from "next/link";
 import Flash from "@/components/Flash";
 import { signup } from "../actions/auth";
 
-export const metadata = { title: "Create account" };
+export const metadata = { title: "Create a Bowler Account" };
 
 export default async function SignupPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const sp = await searchParams;
   const next = sp.next ?? "/account";
   return (
     <div className="narrow">
-      <h1>Create your account</h1>
+      <h1>Create your Bowler Account</h1>
       <p className="meta">
-        One account per family. Parents and guardians sign up here, then add each bowler. Bowlers 18 and older can
-        make their own account.
+        One Bowler Account per family. Parents and guardians sign up here, then add each bowler. Bowlers 18 and older can
+        make their own.
       </p>
       <Flash searchParams={searchParams} />
       <form action={signup} className="card">
@@ -38,7 +38,7 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
           <span>I am 18 or older. I'm a parent or guardian of any bowler under 18 that I register.</span>
         </label>
         <div className="form-actions">
-          <button className="btn block" type="submit">Create account</button>
+          <button className="btn block" type="submit">Create Bowler Account</button>
         </div>
         <p className="meta" style={{ marginTop: "1rem" }}>
           Already have an account? <Link href={`/login?next=${encodeURIComponent(next)}`}>Sign in</Link>

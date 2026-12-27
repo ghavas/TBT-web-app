@@ -17,7 +17,9 @@ function readBowler(fd: FormData, here: string) {
     usbc_id: str(fd, "usbc_id") || null,
     average: intOrNull(str(fd, "average")),
     graduation_year: intOrNull(str(fd, "graduation_year")),
+    is_family: str(fd, "is_family") === "no" ? 0 : 1,
   };
+  if (str(fd, "ask_family") && !["yes", "no"].includes(str(fd, "is_family"))) redirect(back(here, "Please say whether this bowler is part of your family."));
   if (!b.first_name || !b.last_name) redirect(back(here, "Please enter the bowler's first and last name."));
   if (!/^\d{4}-\d{2}-\d{2}$/.test(b.date_of_birth)) redirect(back(here, "Please enter a date of birth."));
   if (!["Boys", "Girls"].includes(b.category)) redirect(back(here, "Please choose who this bowler bowls with."));
@@ -31,25 +33,27 @@ export async function addBowler(fd: FormData) {
   const next = str(fd, "next");
   const b = readBowler(fd, "/account/bowlers/new" + (next ? `?next=${encodeURIComponent(next)}` : ""));
   await run(
-    `INSERT INTO bowlers (user_id, first_name, last_name, date_of_birth, category, usbc_id, average, graduation_year)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-    [user.id, b.first_name, b.last_name, b.date_of_birth, b.category, b.usbc_id, b.average, b.graduation_year],
+    `INSERT INTO bowlers (user_id, first_name, last_name, date_of_birth, category, usbc_id, average, graduation_year, is_family)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [user.id, b.first_name, b.last_name, b.date_of_birth, b.category, b.usbc_id, b.average, b.graduation_year, b.is_family],
   );
   revalidatePath("/account");
   if (next.startsWith("/register/")) redirect(next);
-  redirect("/account?ok=" + encodeURIComponent(`${b.first_name} is added.`));
+  redirect("/account?ok=" + encodeURIComponent(b.is_family ? `${b.first_name} is added.` : `${b.first_name} is added and marked Not registered. The tournament director will contact their family.`));
 }
 
 export async function updateBowler(fd: FormData) {
   const user = await requireUser();
   const id = Number(fd.get("id"));
-  const owned = await get<{ id: number }>("SELECT id FROM bowlers WHERE id = ? AND user_id = ?", [id, user.id]);
+  const owned = await get<{ id: number; is_family: number }>("SELECT id, is_family FROM bowlers WHERE id = ? AND user_id = ?", [id, user.id]);
   if (!owned) redirect("/account");
   const b = readBowler(fd, `/account/bowlers/${id}`);
+  // Without the question on the form, keep what was saved before.
+  const isFamily = str(fd, "ask_family") ? b.is_family : owned.is_family;
   await run(
-    `UPDATE bowlers SET first_name=?, last_name=?, date_of_birth=?, category=?, usbc_id=?, average=?, graduation_year=?
+    `UPDATE bowlers SET first_name=?, last_name=?, date_of_birth=?, category=?, usbc_id=?, average=?, graduation_year=?, is_family=?
      WHERE id = ? AND user_id = ?`,
-    [b.first_name, b.last_name, b.date_of_birth, b.category, b.usbc_id, b.average, b.graduation_year, id, user.id],
+    [b.first_name, b.last_name, b.date_of_birth, b.category, b.usbc_id, b.average, b.graduation_year, isFamily, id, user.id],
   );
   redirect("/account?ok=" + encodeURIComponent("Bowler details saved."));
 }
