@@ -29,6 +29,16 @@ export async function ScoringScreen({ id, backHref, backLabel }: { id: string; b
     <>
       <p className="meta"><Link href={backHref}>← {backLabel}</Link></p>
       <h1>Live scoring: {t.name}</h1>
+      <div className="card" style={{ marginBottom: "1rem" }}>
+        <strong>Printable scores (PDF)</strong>
+        <p className="hint" style={{ margin: ".25rem 0 .6rem" }}>Each game button shows standings through that game, with full names, squads and lanes.</p>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: ".5rem" }}>
+          {Array.from({ length: t.games }, (_, i) => (
+            <a key={i} className="btn ghost small" href={`/api/scores/${t.id}/pdf?game=${i + 1}`} target="_blank" rel="noopener">Game {i + 1}</a>
+          ))}
+          <a className="btn small" href={`/api/scores/${t.id}/pdf`} target="_blank" rel="noopener">All games</a>
+        </div>
+      </div>
       {!t.live_scoring && <div className="alert info">The public live page is turned off for this tournament. Scores still save.</div>}
       <ScoringConsole entries={[...map.values()]} games={t.games} slug={t.slug} divisions={divisionsOf(t)} />
     </>

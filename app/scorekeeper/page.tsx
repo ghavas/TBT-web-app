@@ -29,6 +29,7 @@ export default async function ScorekeeperHome() {
         </div>
         <div className="row">
           <Link className="btn ghost small" href={`/tournaments/${t.slug}/live`}>Live page</Link>
+          <a className="btn ghost small" href={`/api/scores/${t.id}/pdf`} target="_blank" rel="noopener">Print PDF</a>
           <Link className="btn" href={`/scorekeeper/${t.id}`}>Enter scores</Link>
         </div>
       </div>
