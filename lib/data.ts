@@ -174,7 +174,7 @@ export type ExternalEvent = {
   start_date: string; end_date: string | null; url: string; notes: string | null;
 };
 
-export const EXTERNAL_STATES = ["PA", "NJ", "NY"] as const;
+export const EXTERNAL_STATES = ["PA", "NJ", "DE"] as const;
 
 export async function listExternalEvents(opts: { upcomingOnly?: boolean } = {}) {
   const today = new Date().toISOString().slice(0, 10);

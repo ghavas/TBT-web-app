@@ -155,7 +155,7 @@ export async function saveAssignments(fd: FormData) {
   redirect(back(backTo, "Squads and lanes saved.", "ok"));
 }
 
-// Outside tournaments (links to other events in PA, NJ and NY).
+// Outside tournaments (links to other events in PA, NJ and DE).
 export async function saveExternalEvent(fd: FormData) {
   await requireAdmin();
   const id = Number(fd.get("id") || 0);
@@ -167,7 +167,7 @@ export async function saveExternalEvent(fd: FormData) {
   let url = str(fd, "url");
   if (url && !/^https?:\/\//i.test(url)) url = "https://" + url;
   if (!name) redirect(back(here, "Give the event a name."));
-  if (!["PA", "NJ", "NY"].includes(state)) redirect(back(here, "Choose PA, NJ or NY."));
+  if (!["PA", "NJ", "DE"].includes(state)) redirect(back(here, "Choose PA, NJ or DE."));
   if (!/^\d{4}-\d{2}-\d{2}$/.test(start)) redirect(back(here, "Choose the start date."));
   try {
     const u = new URL(url);

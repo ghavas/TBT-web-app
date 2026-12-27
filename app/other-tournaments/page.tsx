@@ -5,7 +5,7 @@ import { dateRange } from "@/lib/format";
 export const metadata = { title: "Other tournaments" };
 export const dynamic = "force-dynamic";
 
-const NAMES: Record<string, string> = { PA: "Pennsylvania", NJ: "New Jersey", NY: "New York" };
+const NAMES: Record<string, string> = { PA: "Pennsylvania", NJ: "New Jersey", DE: "Delaware" };
 
 export default async function OtherTournaments({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const sp = await searchParams;
@@ -16,7 +16,7 @@ export default async function OtherTournaments({ searchParams }: { searchParams:
       <section className="hero">
         <div className="eyebrow">True Bowling Tournaments</div>
         <h1>Other tournaments</h1>
-        <p>More events around Pennsylvania, New Jersey and New York, run by other organizers. Each link opens the organizer&apos;s own page, where you register.</p>
+        <p>More events around Pennsylvania, New Jersey and Delaware, run by other organizers. Each link opens the organizer&apos;s own page, where you register.</p>
       </section>
       <div className="tabs">
         <Link className={!state ? "on" : ""} href="/other-tournaments">All states</Link>

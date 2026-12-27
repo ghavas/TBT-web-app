@@ -33,7 +33,7 @@ Registration, online payment, an admin dashboard and live scoring for youth scho
 - Families and bowlers list with search.
 
 **Other tournaments**
-- A public Other Tournaments page with links to events run by other organizers in PA, NJ and NY, filterable by state. Past events drop off by themselves.
+- A public Other Tournaments page with links to events run by other organizers in PA, NJ and DE, filterable by state. Past events drop off by themselves.
 - You add, edit and remove them in Admin → Other tournaments.
 
 **Scorekeeper dashboard**

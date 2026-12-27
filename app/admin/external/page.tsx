@@ -15,7 +15,7 @@ export default async function ExternalAdmin({ searchParams }: { searchParams: Pr
   return (
     <div style={{ maxWidth: 860 }}>
       <h1>Other tournaments</h1>
-      <p className="meta">Links to tournaments run by others in PA, NJ and NY. They show on the public <Link href="/other-tournaments">Other Tournaments</Link> page until their date passes.</p>
+      <p className="meta">Links to tournaments run by others in PA, NJ and DE. They show on the public <Link href="/other-tournaments">Other Tournaments</Link> page until their date passes.</p>
       <Flash searchParams={searchParams} />
       <form action={saveExternalEvent} className="card" key={editing?.id ?? "new"}>
         {editing && <input type="hidden" name="id" value={editing.id} />}
