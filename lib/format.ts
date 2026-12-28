@@ -75,6 +75,17 @@ export function ageOn(dob: string, dayIso: string) {
 }
 
 // Draft wording for the director (and ideally a lawyer) to review before use.
+// Shown when a USBC youth bowler enters an adult event. Based on USBC Youth Rule 400 and its Consent Form.
+export const RULE_400_TEXT = `USBC Youth Rule 400 scholarship waiver
+
+Under USBC Youth Rule 400, a youth bowler may bowl in an adult singles event that offers prizes above USBC's limits only if, before bowling, they sign USBC's Consent Form and the tournament awards their prize as a scholarship.
+
+By agreeing, for each youth bowler checked above:
+- Any prize money they win in this event will be paid into their USBC SMART scholarship account instead of cash.
+- We have read USBC Rule 400 and understand that accepting a prize that breaks it can lead to loss of USBC youth membership, and that bowling in this event may affect high school or college sports eligibility.
+- For a bowler under 18, a parent, guardian or an adult we choose will be with them at all times during the event.
+- We will sign USBC's Consent Form with the tournament director before the bowler bowls.`;
+
 export const DEFAULT_YOUTH_WAIVER = `Parent or guardian consent and release (draft, please review before use)
 
 I am the parent or legal guardian of the bowler named in this registration, who is under 18. I give permission for them to take part in this adult tournament, including bowling alongside and against adults.

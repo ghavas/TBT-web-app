@@ -1,0 +1,61 @@
+import Link from "next/link";
+import { registrationOpen } from "@/lib/data";
+import type { Tournament } from "@/lib/types";
+
+const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+function iso(y: number, m: number, d: number) {
+  return `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+}
+
+// A month calendar of TBT events. Each event links to its sign-up while registration is open,
+// otherwise to the tournament page (results, entry list).
+export default function EventCalendar({ tournaments, month }: { tournaments: Tournament[]; month: string }) {
+  const [y, m] = month.split("-").map(Number);
+  const first = new Date(Date.UTC(y, m - 1, 1));
+  const days = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const lead = first.getUTCDay();
+  const today = new Date().toLocaleDateString("en-CA", { timeZone: "America/New_York" });
+  const prev = m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, "0")}`;
+  const next = m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, "0")}`;
+  const title = first.toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+  const on = (day: string) => tournaments.filter((t) => t.start_date <= day && (t.end_date ?? t.start_date) >= day);
+  const inMonth = tournaments.filter((t) => t.start_date <= iso(y, m, days) && (t.end_date ?? t.start_date) >= iso(y, m, 1));
+
+  const cells: (number | null)[] = [...Array(lead).fill(null), ...Array.from({ length: days }, (_, i) => i + 1)];
+  while (cells.length % 7) cells.push(null);
+
+  return (
+    <section className="card cal" aria-label={`Tournament calendar, ${title}`}>
+      <div className="spread cal-head">
+        <Link className="btn small ghost" href={`/?month=${prev}#calendar`} aria-label="Previous month">‹</Link>
+        <h2 id="calendar" style={{ margin: 0 }}>{title}</h2>
+        <Link className="btn small ghost" href={`/?month=${next}#calendar`} aria-label="Next month">›</Link>
+      </div>
+      <div className="cal-legend meta">
+        <span className="cal-tag youth">Youth</span> TBT Youth event <span className="cal-tag adult">Adult</span> TBT Adult event · tap an event to sign up
+      </div>
+      <div className="cal-grid">
+        {WEEKDAYS.map((w) => <div key={w} className="cal-wd">{w}</div>)}
+        {cells.map((d, i) => {
+          if (d === null) return <div key={`e${i}`} className="cal-day blank" />;
+          const day = iso(y, m, d);
+          const events = on(day);
+          const label = new Date(day + "T12:00:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+          return (
+            <div key={day} className={`cal-day${events.length ? " has" : " empty"}${day === today ? " today" : ""}${day < today ? " past" : ""}`}>
+              <div className="cal-num"><span className="cal-full">{label}</span><span className="cal-short">{d}</span></div>
+              {events.map((t) => (
+                <Link key={t.id} href={registrationOpen(t) ? `/register/${t.slug}` : `/tournaments/${t.slug}`} className={`cal-event ${t.kind}`}>
+                  <span className={`cal-tag ${t.kind}`}>{t.kind === "adult" ? "Adult" : "Youth"}</span> {t.name}
+                  {!registrationOpen(t) && <span className="cal-note"> · {day < today ? "results" : "details"}</span>}
+                </Link>
+              ))}
+            </div>
+          );
+        })}
+      </div>
+      {inMonth.length === 0 && <p className="meta" style={{ margin: ".6rem 0 0" }}>No TBT events this month yet.</p>}
+    </section>
+  );
+}

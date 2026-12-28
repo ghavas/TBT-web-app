@@ -11,6 +11,14 @@ import type { Entry } from "@/lib/types";
 
 const str = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
 
+// Dollars typed in a form as cents; blank is null, anything else that isn't a number is NaN.
+function centsOrNull(fd: FormData, k: string) {
+  const v = str(fd, k).replace(/[$,]/g, "");
+  if (!v) return null;
+  const n = Number(v);
+  return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) : NaN;
+}
+
 function readTournament(fd: FormData, here: string) {
   const fee = Number(str(fd, "entry_fee").replace(/[$,]/g, ""));
   const t = {
@@ -33,7 +41,15 @@ function readTournament(fd: FormData, here: string) {
     kind: str(fd, "kind") === "adult" ? "adult" : "youth",
     allow_youth: fd.get("allow_youth") === "on" ? 1 : 0,
     youth_waiver: str(fd, "youth_waiver") || null,
+    show_money: fd.get("show_money") === "on" ? 1 : 0,
+    lineage_per_game_cents: centsOrNull(fd, "lineage_per_game"),
+    hosting_per_entry_cents: centsOrNull(fd, "hosting_per_entry"),
+    added_money_cents: centsOrNull(fd, "added_money") ?? 0,
+    added_money_note: str(fd, "added_money_note") || null,
   };
+  for (const k of ["lineage_per_game_cents", "hosting_per_entry_cents", "added_money_cents"] as const) {
+    if (Number.isNaN(t[k])) redirect(back(here, "Enter money amounts in dollars, like 25 or 150.50."));
+  }
   if (!t.name) redirect(back(here, "Give the tournament a name."));
   if (!/^\d{4}-\d{2}-\d{2}$/.test(t.start_date)) redirect(back(here, "Choose a start date."));
   if (!t.center_name) redirect(back(here, "Enter the bowling center."));

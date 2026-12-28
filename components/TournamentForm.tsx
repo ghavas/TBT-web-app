@@ -47,6 +47,20 @@ export default function TournamentForm({ action, t }: { action: (fd: FormData) =
         <label htmlFor="youth_waiver">Youth waiver wording <span className="hint">(the draft below needs your review, ideally a lawyer's)</span></label>
         <textarea id="youth_waiver" name="youth_waiver" defaultValue={t?.youth_waiver ?? DEFAULT_YOUTH_WAIVER} style={{ minHeight: 220 }} />
       </details>
+      <details className="card" style={{ background: "var(--card-2)", marginTop: "1rem" }} open={!t || t.lineage_per_game_cents != null || t.hosting_per_entry_cents != null}>
+        <summary><strong>Public money breakdown</strong></summary>
+        <p className="hint">Shows on the tournament page for everyone and updates as entries are marked paid: entry fees received, lineage paid to the center, the TBT hosting share, and the prize money returned, which is what&apos;s left of the entry fees plus any added or sponsor money.</p>
+        <label className="inline">
+          <input type="checkbox" name="show_money" defaultChecked={t ? !!t.show_money : true} />
+          <span>Show the money breakdown on the public tournament page</span>
+        </label>
+        <div className="grid two">
+          <div><label htmlFor="lineage_per_game">Lineage per game ($) <span className="hint">(paid to the center)</span></label><input id="lineage_per_game" name="lineage_per_game" inputMode="decimal" defaultValue={t?.lineage_per_game_cents != null ? (t.lineage_per_game_cents / 100).toString() : ""} placeholder="e.g. 4" /></div>
+          <div><label htmlFor="hosting_per_entry">TBT hosting per entry ($) <span className="hint">(expense money to the TBT team)</span></label><input id="hosting_per_entry" name="hosting_per_entry" inputMode="decimal" defaultValue={t?.hosting_per_entry_cents != null ? (t.hosting_per_entry_cents / 100).toString() : ""} placeholder="e.g. 10" /></div>
+          <div><label htmlFor="added_money">Added or sponsor money ($)</label><input id="added_money" name="added_money" inputMode="decimal" defaultValue={t && t.added_money_cents ? (t.added_money_cents / 100).toString() : ""} placeholder="e.g. 500" /></div>
+          <div><label htmlFor="added_money_note">Who added it <span className="hint">(shown publicly)</span></label><input id="added_money_note" name="added_money_note" defaultValue={t?.added_money_note ?? ""} placeholder="e.g. Sunset Lanes" /></div>
+        </div>
+      </details>
       <div className="grid two">
         <div>
           <label htmlFor="status">Status</label>

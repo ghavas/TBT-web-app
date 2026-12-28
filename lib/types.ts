@@ -46,6 +46,11 @@ export type Tournament = {
   allow_youth: number;
   youth_waiver: string | null;
   flyer_version: string | null;
+  show_money: number;
+  lineage_per_game_cents: number | null;
+  hosting_per_entry_cents: number | null;
+  added_money_cents: number;
+  added_money_note: string | null;
 };
 
 export type EntryStatus = "pending" | "paid" | "cancelled" | "refunded";
@@ -70,5 +75,7 @@ export type Entry = {
   waiver_name: string | null;
   waiver_at: string | null;
   waiver_text: string | null;
+  rule400_name: string | null;
+  rule400_at: string | null;
   created_at: string;
 };

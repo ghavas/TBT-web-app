@@ -131,4 +131,13 @@ export const MIGRATIONS = [
   "ALTER TABLE tournaments ADD COLUMN flyer_version TEXT",
   // 1 = family member of the account holder; 0 = added by someone outside the family, shown as Not registered.
   "ALTER TABLE bowlers ADD COLUMN is_family INTEGER NOT NULL DEFAULT 1",
+  // USBC Rule 400: a youth bowler in an adult event takes any prize as a SMART scholarship instead of cash.
+  "ALTER TABLE entries ADD COLUMN rule400_name TEXT",
+  "ALTER TABLE entries ADD COLUMN rule400_at TEXT",
+  // Public money tracker per event.
+  "ALTER TABLE tournaments ADD COLUMN show_money INTEGER NOT NULL DEFAULT 1",
+  "ALTER TABLE tournaments ADD COLUMN lineage_per_game_cents INTEGER",
+  "ALTER TABLE tournaments ADD COLUMN hosting_per_entry_cents INTEGER",
+  "ALTER TABLE tournaments ADD COLUMN added_money_cents INTEGER NOT NULL DEFAULT 0",
+  "ALTER TABLE tournaments ADD COLUMN added_money_note TEXT",
 ];

@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { all, get, run } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { entriesById, markEntriesPaid, registrationOpen, spotsTaken, tournamentBySlug } from "@/lib/data";
-import { ageOn, back, DEFAULT_YOUTH_WAIVER, divisionsOf, money } from "@/lib/format";
+import { ageOn, back, bowlsIn, DEFAULT_YOUTH_WAIVER, divisionsOf, money, seasonStartYearFor } from "@/lib/format";
 import { fillStep, manualHoldDays, manualMethod, newPaymentCode } from "@/lib/manualpay";
 import { sendEmail } from "@/lib/email";
 import { demoPaymentsAllowed, siteUrl, stripeClient } from "@/lib/payments";
@@ -41,6 +41,15 @@ export async function startCheckout(fd: FormData) {
   }
   const waiverText = t.youth_waiver || DEFAULT_YOUTH_WAIVER;
 
+  // USBC Rule 400: youth bowlers in adult events agree to take any prize as a SMART scholarship.
+  const season = seasonStartYearFor(t.start_date);
+  const youth = t.kind === "adult" ? owned.filter((b) => bowlsIn(b.date_of_birth, season).label === "Youth") : [];
+  const rule400Name = String(fd.get("rule400_name") ?? "").trim().replace(/\s+/g, " ");
+  if (youth.length && (fd.get("rule400_agree") !== "on" || rule400Name.length < 3)) {
+    redirect(back(here, `${youth.map((y) => y.first_name).join(" and ")} ${youth.length > 1 ? "are youth bowlers" : "is a youth bowler"}. Please agree to the Rule 400 scholarship waiver and type your full name.`));
+  }
+  const rule400At = new Date().toISOString();
+
   const divisions = divisionsOf(t);
   const existing = await all<Entry>(
     `SELECT * FROM entries WHERE tournament_id = ? AND bowler_id IN (${bowlerIds.map(() => "?").join(",")})`,
@@ -58,6 +67,7 @@ export async function startCheckout(fd: FormData) {
     const prior = existing.find((e) => e.bowler_id === b.id);
     if (prior?.status === "paid") continue;
     const isMinor = minors.some((m) => m.id === b.id);
+    const isYouth = youth.some((y) => y.id === b.id);
     if (prior) {
       await run(
         `UPDATE entries SET division = ?, status = 'pending', amount_cents = ?, consent_at = datetime('now'),
@@ -67,6 +77,8 @@ export async function startCheckout(fd: FormData) {
       entryIds.push(prior.id);
       await run("UPDATE entries SET waiver_name = ?, waiver_at = ?, waiver_text = ? WHERE id = ?",
         [isMinor ? waiverName : null, isMinor ? new Date().toISOString() : null, isMinor ? waiverText : null, prior.id]);
+      await run("UPDATE entries SET rule400_name = ?, rule400_at = ? WHERE id = ?",
+        [isYouth ? rule400Name : null, isYouth ? rule400At : null, prior.id]);
     } else {
       const { lastId } = await run(
         `INSERT INTO entries (tournament_id, bowler_id, user_id, division, status, amount_cents, consent_at)
@@ -77,6 +89,9 @@ export async function startCheckout(fd: FormData) {
       if (isMinor) {
         await run("UPDATE entries SET waiver_name = ?, waiver_at = ?, waiver_text = ? WHERE id = ?",
           [waiverName, new Date().toISOString(), waiverText, lastId!]);
+      }
+      if (isYouth) {
+        await run("UPDATE entries SET rule400_name = ?, rule400_at = ? WHERE id = ?", [rule400Name, rule400At, lastId!]);
       }
     }
   }

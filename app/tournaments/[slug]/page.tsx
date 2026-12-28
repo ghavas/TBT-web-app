@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { currentUser } from "@/lib/auth";
-import { registrationOpen, spotsTaken, tournamentBySlug } from "@/lib/data";
-import { dateLabel, dateRange, divisionsOf, money } from "@/lib/format";
+import { registrationOpen, spotsTaken, tournamentBySlug, tournamentStats } from "@/lib/data";
+import MoneyTracker from "@/components/MoneyTracker";
+import { bowlsIn, dateLabel, dateRange, divisionsOf, money, seasonStartYearFor } from "@/lib/format";
+import { all } from "@/lib/db";
 import StatusBadge from "@/components/StatusBadge";
 import { flyerUrl } from "@/lib/flyer";
 import { stripeClient } from "@/lib/payments";
@@ -15,7 +17,13 @@ export default async function TournamentPage({ params }: { params: Promise<{ slu
   const t = await tournamentBySlug(slug);
   if (!t || t.status === "draft") notFound();
   const user = await currentUser();
-  const taken = await spotsTaken(t.id);
+  const [taken, stats, paidRows] = await Promise.all([
+    spotsTaken(t.id),
+    tournamentStats(t.id),
+    all<{ date_of_birth: string }>("SELECT b.date_of_birth FROM entries e JOIN bowlers b ON b.id = e.bowler_id WHERE e.tournament_id = ? AND e.status = 'paid'", [t.id]),
+  ]);
+  const season = seasonStartYearFor(t.start_date);
+  const youthPaid = paidRows.filter((r) => bowlsIn(r.date_of_birth, season).label === "Youth").length;
   const full = !!t.capacity && taken >= t.capacity;
   const open = registrationOpen(t) && !full;
   const flyer = flyerUrl(t);
@@ -59,6 +67,7 @@ export default async function TournamentPage({ params }: { params: Promise<{ slu
             <>
               <h3>Youth bowlers</h3>
               <p>Bowlers under 18 on the first day of the event can enter. A parent or guardian reads and agrees to the youth waiver during registration.</p>
+              <p>Youth bowlers agree to the USBC Rule 400 scholarship waiver when they enter, so any prize they win is paid into their SMART scholarship account instead of cash.</p>
             </>
           )}
           {t.kind === "youth" && t.jr_gold_spots && (
@@ -98,6 +107,7 @@ export default async function TournamentPage({ params }: { params: Promise<{ slu
           )}
         </div>
       </div>
+      <MoneyTracker t={t} paid={stats.paid} received={stats.revenue} youth={youthPaid} adults={paidRows.length - youthPaid} />
       {flyer && (
         <div className="card">
           <h3>Flyer</h3>

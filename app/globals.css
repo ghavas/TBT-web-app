@@ -174,3 +174,39 @@ main:has(.admin-area) .alert.info { background: #e5edfa; color: #1f3f75; border-
 .nav .menu-open:hover, .nav .menu-open[aria-expanded="true"] { color: var(--gold); }
 .nav .menu-list a { color: var(--text); }
 .nav .menu-list a:hover, .nav .menu-list a:focus-visible { color: var(--text); }
+
+/* Home page event calendar */
+.cal { margin-bottom: 1.5rem; }
+.cal-head { margin-bottom: .5rem; }
+.cal-legend { margin-bottom: .6rem; display: flex; gap: .4rem; flex-wrap: wrap; align-items: center; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.cal-wd { font-size: .78rem; font-weight: 700; color: var(--muted); text-align: center; padding: .2rem 0; }
+.cal-day { min-height: 86px; border: 1px solid var(--line); border-radius: 8px; padding: .3rem; background: var(--card-2, transparent); overflow: hidden; }
+.cal-day.blank { border: 0; background: none; }
+.cal-day.past { opacity: .6; }
+.cal-day.today { border-color: var(--gold); }
+.cal-num { font-size: .8rem; font-weight: 700; margin-bottom: .2rem; }
+.cal-full { display: none; }
+.cal-event { display: block; font-size: .78rem; line-height: 1.25; text-decoration: none; color: var(--text); border-radius: 6px; padding: .2rem .3rem; margin-bottom: .2rem; background: rgba(255, 255, 255, .04); }
+.cal-event:hover { background: var(--gold-soft); }
+.cal-tag { display: inline-block; font-size: .68rem; font-weight: 800; padding: .05rem .35rem; border-radius: 999px; }
+.cal-tag.youth { background: var(--gold); color: #0a1930; }
+.cal-tag.adult { background: #4f7cc4; color: #fff; }
+.cal-note { color: var(--muted); }
+@media (max-width: 640px) {
+  .cal-grid { display: block; }
+  .cal-wd, .cal-day.blank, .cal-day.empty { display: none; }
+  .cal-day { min-height: 0; margin-bottom: .4rem; }
+  .cal-full { display: inline; }
+  .cal-short { display: none; }
+  .cal-event { font-size: .9rem; }
+}
+
+/* Money tracker progress bar */
+.money .bar { height: 12px; border-radius: 999px; background: var(--line); overflow: hidden; margin-top: .3rem; }
+.money .bar span { display: block; height: 100%; background: var(--gold); }
+.money .split { display: flex; height: 14px; border-radius: 999px; overflow: hidden; margin-top: .8rem; background: var(--line); }
+.money .split span { display: block; height: 100%; }
+.money .s-lineage { background: #4f7cc4; }
+.money .s-hosting { background: #9aa8bd; }
+.money .s-prize { background: var(--gold); }

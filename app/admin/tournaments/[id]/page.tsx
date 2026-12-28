@@ -113,6 +113,7 @@ export default async function AdminTournament({
                     {e.usbc_id ? ` · USBC ID ${e.usbc_id}` : " · no USBC ID given"}
                   </div>
                   {e.waiver_name && <div className="meta">Youth waiver: {e.waiver_name}, {new Date(e.waiver_at!).toLocaleDateString("en-US")}</div>}
+                  {e.rule400_name && <div className="meta"><span className="badge pending">Prize as SMART scholarship</span> Rule 400 waiver: {e.rule400_name}, {new Date(e.rule400_at!).toLocaleDateString("en-US")}</div>}
                 </td>
                 <td>{e.division}</td>
                 <td>
