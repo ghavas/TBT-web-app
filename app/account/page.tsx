@@ -44,7 +44,7 @@ export default async function Account({ searchParams }: { searchParams: Promise<
           <div className="table-wrap">
             <table>
               <thead>
-                <tr><th>Name</th><th>Bowls in</th><th>Age Aug 1, {season}</th><th>Entering average</th><th>Tournament average</th><th className="num">Games bowled</th><th className="num">Tournaments</th><th>Last tournament</th><th></th></tr>
+                <tr><th>Name</th><th>Bowls in</th><th>Age Aug 1, {season}</th><th>Entering average</th><th>USBC ID</th><th>Tournament average</th><th className="num">Games bowled</th><th className="num">Tournaments</th><th>Last tournament</th><th></th></tr>
               </thead>
               <tbody>
                 {bowlers.map((b) => (
@@ -56,6 +56,7 @@ export default async function Account({ searchParams }: { searchParams: Promise<
                     <td>{b.category}</td>
                     <td>{ageOnAugustFirst(b.date_of_birth, season)}</td>
                     <td>{b.average ?? "-"}</td>
+                    <td>{b.usbc_id ?? "-"}</td>
                     <td><strong>{stats.get(b.id)?.average ?? "-"}</strong></td>
                     <td className="num">{stats.get(b.id)?.games ?? 0}</td>
                     <td className="num">{stats.get(b.id)?.tournaments ?? 0}</td>

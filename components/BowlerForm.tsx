@@ -39,7 +39,7 @@ export default function BowlerForm({
           </select>
         </div>
         <div>
-          <label htmlFor="usbc_id">USBC member ID <span className="hint">(optional)</span></label>
+          <label htmlFor="usbc_id">USBC ID <span className="hint">(on the USBC card; the director uses it to check averages)</span></label>
           <input id="usbc_id" name="usbc_id" defaultValue={bowler?.usbc_id ?? ""} placeholder="e.g. 1234-56789" />
         </div>
         <div>

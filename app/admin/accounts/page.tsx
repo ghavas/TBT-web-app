@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 type Row = {
   user_id: number; email: string; first_name: string; last_name: string; phone: string | null;
   bowler_id: number | null; b_first: string | null; b_last: string | null; date_of_birth: string | null;
-  category: string | null; average: number | null; is_family: number | null; entries: number;
+  category: string | null; average: number | null; usbc_id: string | null; is_family: number | null; entries: number;
 };
 
 export default async function Accounts({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
@@ -24,7 +24,7 @@ export default async function Accounts({ searchParams }: { searchParams: Promise
   if (onlyUnregistered) where.push("b.is_family = 0");
   const rows = await all<Row>(
     `SELECT u.id AS user_id, u.email, u.first_name, u.last_name, u.phone,
-            b.id AS bowler_id, b.first_name AS b_first, b.last_name AS b_last, b.date_of_birth, b.category, b.average, b.is_family,
+            b.id AS bowler_id, b.first_name AS b_first, b.last_name AS b_last, b.date_of_birth, b.category, b.average, b.usbc_id, b.is_family,
             (SELECT COUNT(*) FROM entries e WHERE e.bowler_id = b.id AND e.status = 'paid') AS entries
      FROM users u LEFT JOIN bowlers b ON b.user_id = u.id
      ${where.length ? "WHERE " + where.join(" AND ") : ""}
@@ -54,10 +54,10 @@ export default async function Accounts({ searchParams }: { searchParams: Promise
       </form>
       <div className="card table-wrap">
         <table>
-          <thead><tr><th>Account holder</th><th>Bowler</th><th>Boys/Girls</th><th>Age</th><th>Average</th><th className="num">Paid entries</th><th></th></tr></thead>
+          <thead><tr><th>Account holder</th><th>Bowler</th><th>Boys/Girls</th><th>Age</th><th>Entering average</th><th>USBC ID</th><th className="num">Paid entries</th><th></th></tr></thead>
           <tbody>
             {rows.length === 0 && (
-              <tr><td colSpan={7} className="meta">{onlyUnregistered ? "Every bowler is registered with their family." : "No accounts match."}</td></tr>
+              <tr><td colSpan={8} className="meta">{onlyUnregistered ? "Every bowler is registered with their family." : "No accounts match."}</td></tr>
             )}
             {rows.map((r, i) => (
               <tr key={`${r.user_id}-${r.bowler_id ?? i}`}>
@@ -69,6 +69,7 @@ export default async function Accounts({ searchParams }: { searchParams: Promise
                 <td>{r.category ?? ""}</td>
                 <td>{r.date_of_birth ? ageOnAugustFirst(r.date_of_birth, season) : ""}</td>
                 <td>{r.average ?? ""}</td>
+                <td>{r.usbc_id ?? (r.bowler_id ? <span className="meta">None given</span> : "")}</td>
                 <td className="num">{r.bowler_id ? r.entries : ""}</td>
                 <td>
                   {r.bowler_id && r.is_family === 0 && (

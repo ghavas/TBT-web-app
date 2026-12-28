@@ -110,7 +110,7 @@ export default async function AdminTournament({
                   <div className="meta">
                     {e.category}, age {ageOnAugustFirst(e.date_of_birth, season)}
                     {e.average ? ` · ${e.average} avg` : ""}
-                    {e.usbc_id ? ` · USBC ${e.usbc_id}` : ""}
+                    {e.usbc_id ? ` · USBC ID ${e.usbc_id}` : " · no USBC ID given"}
                   </div>
                   {e.waiver_name && <div className="meta">Youth waiver: {e.waiver_name}, {new Date(e.waiver_at!).toLocaleDateString("en-US")}</div>}
                 </td>
