@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Flash from "@/components/Flash";
+import EntryContact from "@/components/EntryContact";
 import EntryActionMenu from "@/components/EntryActionMenu";
 import FilterMenu from "@/components/FilterMenu";
 import StatusBadge from "@/components/StatusBadge";
@@ -109,7 +110,7 @@ export default async function AdminTournament({
         <table>
           <thead>
             <tr>
-              <th>Bowler</th><th>Division</th><th>Parent or guardian</th><th>Payment</th>
+              <th>Bowler</th><th>Division</th><th>Contact</th><th>Payment</th>
               <th>Squad</th><th>Lane</th><th>Manage</th>
             </tr>
           </thead>
@@ -129,8 +130,7 @@ export default async function AdminTournament({
                 </td>
                 <td>{e.division}</td>
                 <td>
-                  {e.account_first} {e.account_last}
-                  <div className="meta"><a href={`mailto:${e.account_email}`}>{e.account_email}</a>{e.account_phone ? ` · ${e.account_phone}` : ""}</div>
+                  <EntryContact e={e} />
                 </td>
                 <td>
                   <StatusBadge status={e.status} />
