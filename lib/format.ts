@@ -87,10 +87,10 @@ To the extent the law allows, I release the tournament director, staff and the b
 
 I understand that prize money in an adult event may affect a youth bowler's USBC youth eligibility, and that checking this is my responsibility.`;
 
-// "Bowls in" group, set by age on August 1 at the end of the current bowling season (Aug 1, 2027 for the 2026-27 season):
+// "Bowls in" group, set by age on August 1 at the start of the current bowling season (Aug 1, 2026 for the 2026-27 season):
 // 18 or under is Youth, over 18 is Adult, and over 50 is Adult with an asterisk for Senior.
 export function bowlsInCutoffYear(today = new Date().toISOString().slice(0, 10)) {
-  return seasonStartYearFor(today) + 1;
+  return seasonStartYearFor(today);
 }
 
 export function bowlsIn(dob: string, cutoffYear = bowlsInCutoffYear()) {
