@@ -42,10 +42,10 @@ export default function EventCalendar({ tournaments, month }: { tournaments: Tou
         <Link className="btn small ghost" href={`/?month=${next}#calendar`} aria-label="Next month">›</Link>
       </div>
       <div className="cal-legend meta">
-        <span className="cal-tag youth">Youth</span> TBT Youth event <span className="cal-tag adult">Adult</span> TBT Adult event <span className="cal-tag both">Adult/Youth</span> Open to both · tap an event to sign up
+        <span className="cal-tag youth">Youth</span> TBT Youth event <span className="cal-tag adult">Adult</span> TBT Adult event · tap an event to sign up
       </div>
       <Link href={AF_MEMORIAL.path} className="cal-annual">
-        <span className="cal-tag both">{AF_MEMORIAL.group}</span>
+        <span className="cal-tag adult">{AF_MEMORIAL.group}</span>
         <strong>{AF_MEMORIAL.fullName}</strong>
         <span className="cal-note">{memorialWhen} · {AF_MEMORIAL.where}</span>
       </Link>
@@ -60,8 +60,8 @@ export default function EventCalendar({ tournaments, month }: { tournaments: Tou
             <div key={day} className={`cal-day${events.length || day === memorialDay ? " has" : " empty"}${day === today ? " today" : ""}${day < today ? " past" : ""}`}>
               <div className="cal-num"><span className="cal-full">{label}</span><span className="cal-short">{d}</span></div>
               {day === memorialDay && (
-                <Link href={AF_MEMORIAL.path} className="cal-event both">
-                  <span className="cal-tag both">{AF_MEMORIAL.group}</span> {AF_MEMORIAL.fullName}
+                <Link href={AF_MEMORIAL.path} className="cal-event adult">
+                  <span className="cal-tag adult">{AF_MEMORIAL.group}</span> {AF_MEMORIAL.fullName}
                   <span className="cal-note"> · details to come</span>
                 </Link>
               )}

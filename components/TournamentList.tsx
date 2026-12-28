@@ -28,7 +28,7 @@ export default async function TournamentList({ tournaments, empty, showKind, hid
             <h3 style={{ marginTop: "0.6rem" }}>{t.name}</h3>
             <div className="meta">{dateRange(t.start_date, t.end_date)}</div>
             <div className="meta">{t.center_name}</div>
-            {t.format && <div className="meta">{t.format}</div>}
+            {t.format && !t.is_doubles && <div className="meta">{t.format}</div>}
             {t.kind === "youth" && t.jr_gold_spots && <div className="meta">{t.jr_gold_spots}</div>}
             {t.kind === "adult" && !!t.allow_youth && !t.is_doubles && <div className="meta">Youth bowlers welcome with a parent or guardian waiver</div>}
             {t.capacity ? (

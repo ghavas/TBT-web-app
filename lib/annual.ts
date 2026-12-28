@@ -5,7 +5,7 @@ import type { Tournament } from "./types";
 export const AF_MEMORIAL = {
   name: "AF Sr. Memorial",
   fullName: "Annual Allan Feid Sr. Memorial Tournament",
-  group: "Adult/Youth",
+  group: "Adult",
   month: 8,
   // Dates set before the event is posted in Admin. Once it is posted, its own date is used.
   planned: ["2027-08-21"],
@@ -26,9 +26,8 @@ export function plannedDate(event: typeof AF_MEMORIAL, today: string) {
   return event.planned.find((d) => d >= today) ?? null;
 }
 
-// Youth, Adult, or Adult/Youth for the yearly event that welcomes both.
-export function groupOf(t: { name: string; kind: string; is_doubles?: number }) {
-  if (t.is_doubles || AF_MEMORIAL.matches(t.name)) return { label: AF_MEMORIAL.group, tag: "both" };
+// Every event is marked Youth or Adult.
+export function groupOf(t: { kind: string }) {
   return t.kind === "adult" ? { label: "Adult", tag: "adult" } : { label: "Youth", tag: "youth" };
 }
 
