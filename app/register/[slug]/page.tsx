@@ -42,10 +42,10 @@ export default async function Register({
   ];
 
   return (
-    <div style={{ maxWidth: 760 }}>
+    <div style={{ maxWidth: 760, margin: "0 auto" }}>
       <p className="meta"><Link href={`/tournaments/${t.slug}`}>← {t.name}</Link></p>
-      <h1>Register for {t.name}</h1>
-      <p className="meta">{dateRange(t.start_date, t.end_date)} · {t.center_name} · {money(t.entry_fee_cents)} per bowler</p>
+      <h1 style={{ textAlign: "center" }}>Register for {t.name}</h1>
+      <p className="meta" style={{ textAlign: "center" }}>{dateRange(t.start_date, t.end_date)} · {t.center_name} · {money(t.entry_fee_cents)} per bowler</p>
       <Flash searchParams={searchParams} />
 
       {!open && <div className="alert info">Registration for this tournament is closed.</div>}
