@@ -5,7 +5,7 @@ export const metadata = { title: "Reset password" };
 
 export default function ForgotPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   return (
-    <div className="narrow">
+    <div className="narrow centered">
       <h1>Reset your password</h1>
       <Flash searchParams={searchParams} />
       <form action={requestReset} className="card">

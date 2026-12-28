@@ -6,7 +6,7 @@ export const metadata = { title: "Choose a new password" };
 export default async function ResetPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const sp = await searchParams;
   return (
-    <div className="narrow">
+    <div className="narrow centered">
       <h1>Choose a new password</h1>
       <Flash searchParams={searchParams} />
       <form action={resetPassword} className="card">

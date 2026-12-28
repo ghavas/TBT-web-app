@@ -53,6 +53,9 @@ p { margin: 0 0 0.75rem; }
 
 main { max-width: 1100px; margin: 0 auto; padding: 1.25rem 1rem 3rem; }
 .narrow { max-width: 520px; }
+/* Password reset pages: heading and box in the middle of the page */
+.centered { margin: 0 auto; min-height: 60vh; display: flex; flex-direction: column; justify-content: center; }
+.centered h1 { text-align: center; }
 .hero { background: repeating-linear-gradient(90deg, transparent 0 46px, rgba(255,255,255,0.035) 46px 48px), #0b1b33; border: 1px solid var(--line); border-radius: var(--radius); padding: 2.2rem 1.25rem; margin-bottom: 1.5rem; text-align: center; }
 .hero .eyebrow { color: var(--gold); font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase; font-size: 0.85rem; margin-bottom: 0.6rem; }
 .hero h1 { font-size: clamp(2rem, 7vw, 3.2rem); font-weight: 900; line-height: 1.05; text-shadow: 0 0 18px rgba(248, 208, 0, 0.45); }
