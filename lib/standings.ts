@@ -2,6 +2,7 @@ import "server-only";
 import { all } from "./db";
 import { publicName } from "./format";
 import type { Tournament } from "./types";
+import { parseVideo, type LiveVideo } from "./video";
 
 export type StandingRow = {
   entryId: number;
@@ -16,6 +17,7 @@ export type StandingRow = {
 
 export type Standings = {
   tournament: { name: string; slug: string; games: number; status: string; format: string | null };
+  video: LiveVideo | null;
   updatedAt: string;
   divisions: { name: string; rows: StandingRow[] }[];
 };
@@ -69,6 +71,7 @@ export async function standingsFor(t: Tournament, opts: { fullNames?: boolean } 
   const order = t.divisions.split(",").map((s) => s.trim());
   return {
     tournament: { name: t.name, slug: t.slug, games: t.games, status: t.status, format: t.format },
+    video: parseVideo(t.video_url),
     updatedAt: new Date().toISOString(),
     divisions: [...divisions.entries()]
       .sort((a, b) => (order.indexOf(a[0]) + 1 || 999) - (order.indexOf(b[0]) + 1 || 999))

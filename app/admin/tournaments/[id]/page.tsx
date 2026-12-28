@@ -7,7 +7,7 @@ import StatusBadge from "@/components/StatusBadge";
 import TournamentMenu from "@/components/TournamentMenu";
 import { entriesForTournament, tournamentById, tournamentStats, type EntryRow } from "@/lib/data";
 import { ageOnAugustFirst, dateRange, money, seasonStartYearFor, bowlsIn } from "@/lib/format";
-import { saveAssignments, setEntryStatus } from "@/app/actions/admin";
+import { saveAssignments, saveVideo, setEntryStatus } from "@/app/actions/admin";
 import { METHOD_LABELS } from "@/lib/manualpay";
 
 export const metadata = { title: "Entries" };
@@ -78,6 +78,18 @@ export default async function AdminTournament({
           Paid by division: {[...byDivision.entries()].map(([d, n]) => `${d} ${n}`).join(" · ")}
         </p>
       )}
+
+      <form action={saveVideo} className="card" key={t.video_url ?? ""}>
+        <input type="hidden" name="id" value={t.id} />
+        <label htmlFor="video_url" style={{ marginTop: 0 }}>Live video link <span className="hint">(Facebook Live or YouTube)</span></label>
+        <div className="row">
+          <input id="video_url" name="video_url" defaultValue={t.video_url ?? ""} placeholder="https://www.facebook.com/…/videos/…" style={{ flex: "1 1 260px", width: "auto" }} />
+          <button className="btn" type="submit">Save video</button>
+        </div>
+        <p className="hint" style={{ margin: "0.5rem 0 0" }}>
+          Go live first with the audience set to Public, then paste the link here. {t.live_scoring ? "Anyone can watch it on the live scores page, signed in or not." : "The live scores page is turned off for this tournament, so turn it on under Edit details for the video to show."} Clear the box and save to take it down.
+        </p>
+      </form>
 
       <div style={{ marginBottom: "0.75rem" }}>
         <FilterMenu base={`/admin/tournaments/${t.id}`} value={filter} options={FILTERS} />

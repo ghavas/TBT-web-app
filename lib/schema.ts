@@ -49,6 +49,7 @@ CREATE TABLE IF NOT EXISTS tournaments (
   allow_youth INTEGER NOT NULL DEFAULT 1,
   youth_waiver TEXT,
   flyer_version TEXT,
+  video_url TEXT,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
@@ -140,4 +141,5 @@ export const MIGRATIONS = [
   "ALTER TABLE tournaments ADD COLUMN hosting_per_entry_cents INTEGER",
   "ALTER TABLE tournaments ADD COLUMN added_money_cents INTEGER NOT NULL DEFAULT 0",
   "ALTER TABLE tournaments ADD COLUMN added_money_note TEXT",
+  "ALTER TABLE tournaments ADD COLUMN video_url TEXT",
 ];

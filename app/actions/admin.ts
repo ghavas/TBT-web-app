@@ -7,6 +7,7 @@ import { markEntriesPaid } from "@/lib/data";
 import { back, slugify } from "@/lib/format";
 import { FLYER_MAX_BYTES, flyerType } from "@/lib/flyer";
 import { stripeClient } from "@/lib/payments";
+import { fullVideoLink, parseVideo } from "@/lib/video";
 import type { Entry } from "@/lib/types";
 
 const str = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
@@ -108,6 +109,25 @@ export async function saveTournament(fd: FormData) {
   await saveFlyer(lastId!, flyer, false);
   revalidatePath("/");
   redirect(`/admin/tournaments/${lastId}?ok=${encodeURIComponent("Tournament created.")}`);
+}
+
+// The live video shown beside the scores. A blank box takes it down.
+export async function saveVideo(fd: FormData) {
+  await requireAdmin();
+  const id = Number(fd.get("id"));
+  const here = `/admin/tournaments/${id}`;
+  const raw = str(fd, "video_url");
+  if (!raw) {
+    await run("UPDATE tournaments SET video_url = NULL WHERE id = ?", [id]);
+    redirect(back(here, "Live video removed.", "ok"));
+  }
+  const parsed = parseVideo(raw);
+  if (!parsed) redirect(back(here, "That doesn't look like a Facebook or YouTube video link. Copy the link from the video itself."));
+  const video = await fullVideoLink(parsed);
+  await run("UPDATE tournaments SET video_url = ? WHERE id = ?", [video.link, id]);
+  redirect(back(here, video.player
+    ? "Live video added. It shows on the live scores page within 10 seconds."
+    : "Link saved as a Watch on Facebook button, because that link can't play on the page. To show the video itself, open it on Facebook in a web browser and copy the address from the top of the browser.", "ok"));
 }
 
 export async function setEntryStatus(fd: FormData) {

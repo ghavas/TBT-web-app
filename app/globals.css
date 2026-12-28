@@ -213,3 +213,14 @@ main:has(.admin-area) .alert.info { background: #e5edfa; color: #1f3f75; border-
 .money .s-lineage { background: #4f7cc4; }
 .money .s-hosting { background: #9aa8bd; }
 .money .s-prize { background: var(--gold); }
+
+/* Live video on the scores page */
+.live-video h2 { margin-bottom: 0.6rem; }
+.live-video-box { position: relative; aspect-ratio: 16 / 9; background: #000; border-radius: 8px; overflow: hidden; }
+.live-video-box iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.live-video .hint { margin: 0.6rem 0 0.4rem; }
+.live-scores { min-width: 0; }
+@media (min-width: 980px) {
+  .with-video:not(.stacked) { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 1rem; align-items: start; }
+  .with-video:not(.stacked) .live-video { order: 2; position: sticky; top: 1rem; }
+}

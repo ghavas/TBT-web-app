@@ -43,6 +43,7 @@ Registration, online payment, an admin dashboard and live scoring for youth scho
 
 **Live scoring (final game scores)**
 - Score entry for you or a scorekeeper on a phone, tablet or laptop: type each bowler's final score for each game. Filter by division or search by name or lane.
+- Live video: paste a Facebook Live or YouTube link on the tournament's admin page and it plays beside the live scores for everyone, signed in or not. The Facebook video must be public.
 - Public live page per tournament: standings by division with each game's score, total and average. Refreshes every 10 seconds, no reload needed.
 - Each tournament sets its own format (for example "6 games scratch") and divisions. Age divisions such as U12, U15, U18, U20 can be split into boys and girls or kept together; an event without divisions uses one, such as Open. The registration page suggests each bowler's age division from their age on August 1.
 - Bowlers show as first name and last initial on the public page, since most are minors.

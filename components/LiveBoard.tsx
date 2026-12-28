@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import type { Standings } from "@/lib/standings";
+import LiveVideoPlayer from "./LiveVideoPlayer";
 
 export default function LiveBoard({ initial, slug }: { initial: Standings; slug: string }) {
   const [data, setData] = useState(initial);
@@ -32,6 +33,10 @@ export default function LiveBoard({ initial, slug }: { initial: Standings; slug:
         <span className="pulse" /> Final game scores · {lastGame ? `through game ${lastGame} of ${data.tournament.games}` : "bowling hasn't started"} · updates every 10 seconds, last at <span suppressHydrationWarning>{new Date(data.updatedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</span>
         {stale ? " · reconnecting…" : ""}
       </p>
+      {/* Beside the scores, next to the last game, on wide screens; above them on phones. It appears by itself once a link is added. */}
+      <div className={data.video ? `with-video${data.tournament.games > 6 ? " stacked" : ""}` : undefined}>
+      {data.video && <LiveVideoPlayer key={data.video.link} video={data.video} />}
+      <div className="live-scores">
       {data.divisions.length === 0 ? (
         <div className="card meta">Scores will show here once bowling starts.</div>
       ) : (
@@ -72,6 +77,8 @@ export default function LiveBoard({ initial, slug }: { initial: Standings; slug:
           </div>
         </>
       )}
+      </div>
+      </div>
     </>
   );
 }

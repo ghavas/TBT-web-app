@@ -37,7 +37,7 @@ export default async function TournamentPage({ params }: { params: Promise<{ slu
           <Link href={`/tournaments/${t.slug}/entries`} className="btn small ghost">Entry list</Link>
           {t.live_scoring ? (
             <Link href={`/tournaments/${t.slug}/live`} className="btn small ghost">
-              <span className="pulse" /> Live scores
+              <span className="pulse" /> {t.video_url ? "Live scores and video" : "Live scores"}
             </Link>
           ) : null}
         </div>
