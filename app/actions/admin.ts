@@ -138,6 +138,10 @@ export async function setEntryStatus(fd: FormData) {
   const e = await get<Entry>("SELECT * FROM entries WHERE id = ?", [id]);
   if (!e) redirect(backTo);
 
+  if (action === "paper_consent") {
+    await run("INSERT INTO consent_forms (entry_id, method, signed_at) VALUES (?, 'paper', ?) ON CONFLICT (entry_id) DO NOTHING", [id, new Date().toISOString()]);
+    redirect(back(backTo, "Paper consent form marked as received.", "ok"));
+  }
   if (action === "venmo" || action === "cashapp" || action === "zelle") {
     // Mark every entry in the same order (same payment code) as paid.
     const ids = e.payment_ref

@@ -1,5 +1,7 @@
 import Link from "next/link";
 import Flash from "@/components/Flash";
+import ConsentLink from "@/components/ConsentLink";
+import { consentNeeded } from "@/lib/consentdata";
 import StatusBadge from "@/components/StatusBadge";
 import { isAdmin, requireUser } from "@/lib/auth";
 import { bowlersFor, entriesForUser, statsForBowlers, tournamentLinesForBowlers } from "@/lib/data";
@@ -132,6 +134,7 @@ export default async function Account({ searchParams }: { searchParams: Promise<
                     <td>{e.division}</td>
                     <td>
                       <StatusBadge status={e.status} />
+                      {consentNeeded(e) && <div style={{ marginTop: ".35rem" }}><ConsentLink id={e.id} signedAt={e.consent_signed_at} /></div>}
                       {e.status === "pending" && e.payment_ref && <div className="meta">{METHOD_LABELS[e.payment_method ?? ""]} · code {e.payment_ref}</div>}
                     </td>
                     <td className="num">{money(e.amount_cents)}</td>

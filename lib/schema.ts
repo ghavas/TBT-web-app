@@ -98,6 +98,14 @@ CREATE TABLE IF NOT EXISTS entries (
 CREATE INDEX IF NOT EXISTS entries_tournament ON entries(tournament_id);
 CREATE INDEX IF NOT EXISTS entries_session ON entries(stripe_session_id);
 
+CREATE TABLE IF NOT EXISTS consent_forms (
+  entry_id INTEGER PRIMARY KEY REFERENCES entries(id) ON DELETE CASCADE,
+  method TEXT NOT NULL,
+  parent_name TEXT,
+  signed_at TEXT NOT NULL,
+  pdf BLOB
+);
+
 CREATE TABLE IF NOT EXISTS games (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   entry_id INTEGER NOT NULL REFERENCES entries(id) ON DELETE CASCADE,

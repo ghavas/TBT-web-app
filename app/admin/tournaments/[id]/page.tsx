@@ -9,6 +9,7 @@ import TournamentMenu from "@/components/TournamentMenu";
 import { entriesForTournament, tournamentById, tournamentStats, type EntryRow } from "@/lib/data";
 import { ageOnAugustFirst, dateRange, money, seasonStartYearFor, bowlsIn, genderLabel } from "@/lib/format";
 import { saveAssignments, saveVideo, setEntryStatus } from "@/app/actions/admin";
+import { consentNeeded } from "@/lib/consentdata";
 import { METHOD_LABELS } from "@/lib/manualpay";
 
 export const metadata = { title: "Entries" };
@@ -32,6 +33,7 @@ function actionsFor(e: EntryRow) {
     if (!e.payment_ref) for (const m of ["venmo", "cashapp", "zelle"]) if (m !== method) o.push({ value: m, label: `Mark paid: ${METHOD_LABELS[m]}` });
   } else o.push({ value: "refund", label: "Refund" });
   if (e.status !== "cancelled" && e.status !== "refunded") o.push({ value: "cancel", label: "Cancel, no refund" });
+  if (consentNeeded(e) && !e.consent_signed_at) o.push({ value: "paper_consent", label: "Got the paper consent form" });
   return o;
 }
 
@@ -126,6 +128,13 @@ export default async function AdminTournament({
                     {e.usbc_id ? ` · USBC ID ${e.usbc_id}` : bowlsIn(e.date_of_birth).label === "Youth" ? " · no USBC ID given" : ""}
                   </div>
                   {e.waiver_name && <div className="meta">Youth waiver: {e.waiver_name}, {new Date(e.waiver_at!).toLocaleDateString("en-US")}</div>}
+                  {consentNeeded(e) && (
+                    <div className="meta">
+                      USBC Consent Form: {!e.consent_signed_at ? <span className="badge cancelled">Not signed</span>
+                        : e.consent_method === "paper" ? <span className="badge paid">Paper form on file</span>
+                        : <><span className="badge paid">Signed</span> <a href={`/consent/${e.id}/pdf`} target="_blank" rel="noreferrer">View</a></>}
+                    </div>
+                  )}
                   {e.rule400_name && <div className="meta"><span className="badge pending">Prize as SMART scholarship</span> Rule 400 waiver: {e.rule400_name}, {new Date(e.rule400_at!).toLocaleDateString("en-US")}</div>}
                 </td>
                 <td>{e.division}</td>
@@ -143,7 +152,7 @@ export default async function AdminTournament({
                   <form action={setEntryStatus} className="row" style={{ flexWrap: "nowrap" }}>
                     <input type="hidden" name="id" value={e.id} />
                     <input type="hidden" name="back" value={here} />
-                    <EntryActionMenu key={e.status} bowler={`${e.bowler_first} ${e.bowler_last}`} options={actionsFor(e)} />
+                    <EntryActionMenu key={`${e.status}${e.consent_signed_at ?? ""}`} bowler={`${e.bowler_first} ${e.bowler_last}`} options={actionsFor(e)} />
                   </form>
                 </td>
               </tr>

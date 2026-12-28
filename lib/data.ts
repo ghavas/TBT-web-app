@@ -62,17 +62,22 @@ export type EntryRow = Entry & {
   tournament_name: string;
   tournament_slug: string;
   start_date: string;
+  tournament_kind: "youth" | "adult";
+  consent_signed_at: string | null;
+  consent_method: "screen" | "paper" | null;
 };
 
 const ENTRY_SELECT = `
   SELECT e.*, b.first_name AS bowler_first, b.last_name AS bowler_last, b.date_of_birth, b.category,
          b.usbc_id, b.average, b.graduation_year, b.is_family, b.is_senior,
          u.email AS account_email, u.first_name AS account_first, u.last_name AS account_last, u.phone AS account_phone,
-         t.name AS tournament_name, t.slug AS tournament_slug, t.start_date
+         t.name AS tournament_name, t.slug AS tournament_slug, t.start_date, t.kind AS tournament_kind,
+         c.signed_at AS consent_signed_at, c.method AS consent_method
   FROM entries e
   JOIN bowlers b ON b.id = e.bowler_id
   JOIN users u ON u.id = e.user_id
-  JOIN tournaments t ON t.id = e.tournament_id`;
+  JOIN tournaments t ON t.id = e.tournament_id
+  LEFT JOIN consent_forms c ON c.entry_id = e.id`;
 
 export async function entriesForUser(userId: number) {
   return all<EntryRow>(`${ENTRY_SELECT} WHERE e.user_id = ? ORDER BY t.start_date DESC, b.first_name`, [userId]);

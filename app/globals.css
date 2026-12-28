@@ -227,3 +227,7 @@ main:has(.admin-area) .alert.info { background: #e5edfa; color: #1f3f75; border-
   .with-video:not(.stacked) { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 1rem; align-items: start; }
   .with-video:not(.stacked) .live-video { order: 2; position: sticky; top: 1rem; }
 }
+
+/* Consent form signing */
+.sign-pad { display: block; width: 100%; height: 170px; margin-top: .4rem; background: #fff; border: 2px solid var(--field-line); border-radius: 10px; touch-action: none; cursor: crosshair; }
+.consent-terms { padding-left: 1.3rem; } .consent-terms li { margin-bottom: .5rem; overflow-wrap: anywhere; }

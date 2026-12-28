@@ -90,7 +90,7 @@ By agreeing, for each youth bowler checked above:
 - Any prize money they win in this event will be paid into their USBC SMART scholarship account instead of cash.
 - We have read USBC Rule 400 and understand that accepting a prize that breaks it can lead to loss of USBC youth membership, and that bowling in this event may affect high school or college sports eligibility.
 - For a bowler under 18, a parent, guardian or an adult we choose will be with them at all times during the event.
-- We will sign USBC's Consent Form with the tournament director before the bowler bowls.`;
+- We will sign USBC's official Consent Form before the bowler bowls. You can sign it on your phone right after registering.`;
 
 export const DEFAULT_YOUTH_WAIVER = `Parent or guardian consent and release (draft, please review before use)
 

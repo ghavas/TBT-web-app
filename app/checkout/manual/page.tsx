@@ -5,6 +5,8 @@ import { all } from "@/lib/db";
 import { entriesById } from "@/lib/data";
 import { dateLabel, money } from "@/lib/format";
 import { fillStep, manualHoldDays, manualMethod, METHOD_LABELS } from "@/lib/manualpay";
+import ConsentLink from "@/components/ConsentLink";
+import { consentNeeded } from "@/lib/consentdata";
 import StatusBadge from "@/components/StatusBadge";
 
 export const metadata = { title: "How to pay" };
@@ -59,6 +61,14 @@ export default async function ManualPay({ searchParams }: { searchParams: Promis
       ) : due.length > 0 ? (
         <div className="alert info">This payment option was turned off. Please contact the tournament director, and mention code {code}.</div>
       ) : null}
+      {rows.some((e) => consentNeeded(e) && !e.consent_signed_at) && (
+        <div className="alert info">
+          <strong>One more step for youth bowlers:</strong> USBC&apos;s Consent Form has to be signed before they bowl. The bowler signs it, and so does a parent or guardian if the bowler is under 18.
+          {rows.filter((e) => consentNeeded(e) && !e.consent_signed_at).map((e) => (
+            <div key={e.id} className="row" style={{ marginTop: ".6rem" }}><span>{e.bowler_first} {e.bowler_last}</span> <ConsentLink id={e.id} signedAt={null} /></div>
+          ))}
+        </div>
+      )}
       <div className="card">
         <table>
           <tbody>
