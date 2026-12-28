@@ -52,6 +52,9 @@ export async function deleteBowler(fd: FormData) {
     [id, user.id],
   );
   if (paid && paid.n > 0) redirect(back("/account", "This bowler has paid entries, so contact the tournament director to remove them."));
+  // A doubles partner can't stay entered alone.
+  await run(`UPDATE entries SET status = 'cancelled' WHERE status = 'pending' AND team_ref IN
+    (SELECT team_ref FROM entries WHERE bowler_id = ? AND user_id = ? AND status = 'pending')`, [id, user.id]);
   await run("DELETE FROM bowlers WHERE id = ? AND user_id = ?", [id, user.id]);
   redirect("/account?ok=" + encodeURIComponent("Bowler removed."));
 }

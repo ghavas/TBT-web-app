@@ -6,6 +6,7 @@ import LiveVideoPlayer from "./LiveVideoPlayer";
 export default function LiveBoard({ initial, slug }: { initial: Standings; slug: string }) {
   const [data, setData] = useState(initial);
   const [division, setDivision] = useState(initial.divisions[0]?.name ?? "");
+  const [view, setView] = useState<"teams" | "bowlers">("teams"); // doubles only
   const [stale, setStale] = useState(false);
 
   useEffect(() => {
@@ -24,7 +25,9 @@ export default function LiveBoard({ initial, slug }: { initial: Standings; slug:
     return () => { stop = true; clearInterval(id); };
   }, [slug]);
 
-  const current = data.divisions.find((d) => d.name === division) ?? data.divisions[0];
+  const teams = !!data.teams && view === "teams";
+  const divisions = teams ? data.teams! : data.divisions;
+  const current = divisions.find((d) => d.name === division) ?? divisions[0];
   const lastGame = Math.max(0, ...data.divisions.flatMap((d) => d.rows.map((r) => r.gamesBowled)));
 
   return (
@@ -41,18 +44,27 @@ export default function LiveBoard({ initial, slug }: { initial: Standings; slug:
         <div className="card meta">Scores will show here once bowling starts.</div>
       ) : (
         <>
-          <div className="tabs">
-            {data.divisions.map((d) => (
+          {data.teams && (
+            <div className="tabs">
+              {(["teams", "bowlers"] as const).map((v) => (
+                <a key={v} href="#" className={view === v ? "on" : ""} onClick={(e) => { e.preventDefault(); setView(v); }}>
+                  {v === "teams" ? "Team standings" : "Each bowler"}
+                </a>
+              ))}
+            </div>
+          )}
+          {(!data.teams || divisions.length > 1) && <div className="tabs">
+            {divisions.map((d) => (
               <a key={d.name} href="#" className={d.name === current?.name ? "on" : ""} onClick={(e) => { e.preventDefault(); setDivision(d.name); }}>
                 {d.name}
               </a>
             ))}
-          </div>
+          </div>}
           <div className="card table-wrap">
             <table className="leader">
               <thead>
                 <tr>
-                  <th>#</th><th>Bowler</th>
+                  <th>#</th><th>{teams ? "Team" : "Bowler"}</th>
                   {Array.from({ length: data.tournament.games }, (_, i) => <th key={i} className="num">G{i + 1}</th>)}
                   <th className="num">Total</th><th className="num">Avg</th>
                 </tr>

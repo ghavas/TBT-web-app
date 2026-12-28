@@ -27,8 +27,8 @@ export function plannedDate(event: typeof AF_MEMORIAL, today: string) {
 }
 
 // Youth, Adult, or Adult/Youth for the yearly event that welcomes both.
-export function groupOf(t: { name: string; kind: string }) {
-  if (AF_MEMORIAL.matches(t.name)) return { label: AF_MEMORIAL.group, tag: "both" };
+export function groupOf(t: { name: string; kind: string; is_doubles?: number }) {
+  if (t.is_doubles || AF_MEMORIAL.matches(t.name)) return { label: AF_MEMORIAL.group, tag: "both" };
   return t.kind === "adult" ? { label: "Adult", tag: "adult" } : { label: "Youth", tag: "youth" };
 }
 

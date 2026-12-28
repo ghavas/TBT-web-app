@@ -29,11 +29,11 @@ export async function tournamentById(id: number) {
   return (await hideTests(await all<Tournament>("SELECT * FROM tournaments WHERE id = ?", [id])))[0];
 }
 
-// Spots taken: paid entries, unpaid card entries started in the last hour (someone is at checkout),
+// Spots taken, counting a doubles team as one: paid entries, unpaid card entries started in the last hour (someone is at checkout),
 // and Venmo, Cash App or Zelle entries waiting to be confirmed (held for a few days).
 export async function spotsTaken(tournamentId: number) {
   const r = await get<{ n: number }>(
-    `SELECT COUNT(*) AS n FROM entries WHERE tournament_id = ? AND (status = 'paid'
+    `SELECT COUNT(DISTINCT COALESCE(team_ref, id)) AS n FROM entries WHERE tournament_id = ? AND (status = 'paid'
        OR (status = 'pending' AND created_at > datetime('now', '-60 minutes'))
        OR (status = 'pending' AND payment_method IN ('venmo','cashapp','zelle')
            AND created_at > datetime('now', ?)))`,
@@ -71,6 +71,9 @@ export type EntryRow = Entry & {
   start_date: string;
   tournament_kind: "youth" | "adult";
   is_test: number;
+  is_doubles: number;
+  partner_first: string | null;
+  partner_last: string | null;
   consent_signed_at: string | null;
   consent_method: "screen" | "paper" | null;
 };
@@ -79,12 +82,15 @@ const ENTRY_SELECT = `
   SELECT e.*, b.first_name AS bowler_first, b.last_name AS bowler_last, b.date_of_birth, b.category,
          b.usbc_id, b.average, b.graduation_year, b.is_family, b.is_senior,
          u.email AS account_email, u.first_name AS account_first, u.last_name AS account_last, u.phone AS account_phone,
-         t.name AS tournament_name, t.slug AS tournament_slug, t.start_date, t.kind AS tournament_kind, t.is_test,
+         t.name AS tournament_name, t.slug AS tournament_slug, t.start_date, t.kind AS tournament_kind, t.is_test, t.is_doubles,
+         pb.first_name AS partner_first, pb.last_name AS partner_last,
          c.signed_at AS consent_signed_at, c.method AS consent_method
   FROM entries e
   JOIN bowlers b ON b.id = e.bowler_id
   JOIN users u ON u.id = e.user_id
   JOIN tournaments t ON t.id = e.tournament_id
+  LEFT JOIN entries pe ON pe.team_ref = e.team_ref AND pe.id != e.id
+  LEFT JOIN bowlers pb ON pb.id = pe.bowler_id
   LEFT JOIN consent_forms c ON c.entry_id = e.id`;
 
 export async function entriesForUser(userId: number) {
@@ -130,13 +136,14 @@ export async function markEntriesPaid(
   }
 }
 
+// Counts a doubles team as one entry.
 export async function tournamentStats(tournamentId: number) {
   const r = await get<{ paid: number; pending: number; cancelled: number; revenue: number; manual: number }>(
     `SELECT
-       SUM(CASE WHEN status = 'paid' THEN 1 ELSE 0 END) AS paid,
-       SUM(CASE WHEN status = 'pending' AND payment_method IN ('venmo','cashapp','zelle') THEN 1 ELSE 0 END) AS manual,
-       SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) AS pending,
-       SUM(CASE WHEN status IN ('cancelled','refunded') THEN 1 ELSE 0 END) AS cancelled,
+       COUNT(DISTINCT CASE WHEN status = 'paid' THEN COALESCE(team_ref, id) END) AS paid,
+       COUNT(DISTINCT CASE WHEN status = 'pending' AND payment_method IN ('venmo','cashapp','zelle') THEN COALESCE(team_ref, id) END) AS manual,
+       COUNT(DISTINCT CASE WHEN status = 'pending' THEN COALESCE(team_ref, id) END) AS pending,
+       COUNT(DISTINCT CASE WHEN status IN ('cancelled','refunded') THEN COALESCE(team_ref, id) END) AS cancelled,
        SUM(CASE WHEN status = 'paid' THEN amount_cents ELSE 0 END) AS revenue
      FROM entries WHERE tournament_id = ?`,
     [tournamentId],
@@ -198,4 +205,9 @@ export async function listExternalEvents(opts: { upcomingOnly?: boolean } = {}) 
     `SELECT * FROM external_events ${opts.upcomingOnly ? "WHERE COALESCE(end_date, start_date) >= ?" : ""} ORDER BY start_date ASC, name`,
     opts.upcomingOnly ? [today] : [],
   );
+}
+
+// The other half of a doubles team goes with it when an entry is paid, cancelled or refunded.
+export async function teamEntries(e: Pick<Entry, "id" | "team_ref" | "tournament_id">) {
+  return all<Entry>("SELECT * FROM entries WHERE id = ? OR (team_ref = ? AND tournament_id = ?) ORDER BY id", [e.id, e.team_ref, e.tournament_id]);
 }

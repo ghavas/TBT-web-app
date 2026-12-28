@@ -92,6 +92,17 @@ By agreeing, for each youth bowler checked above:
 - For a bowler under 18, a parent, guardian or an adult we choose will be with them at all times during the event.
 - We will sign USBC's official Consent Form before the bowler bowls. You can sign it on your phone right after registering.`;
 
+// The same waiver for adult/junior doubles, where only the side pots (singles) pay adults in cash.
+export const RULE_400_DOUBLES_TEXT = `USBC Youth Rule 400 scholarship waiver: adult/junior doubles
+
+The doubles event pays no cash to anyone. Side pots are singles competitions that pay adults in cash. Under USBC Youth Rule 400, a youth bowler may enter a singles competition with cash prizes only if, before bowling, they sign USBC's Consent Form and their prize is awarded as a scholarship.
+
+By agreeing, for the junior bowler on this team:
+- Anything they win, in the doubles or in a side pot, will be paid into their USBC SMART scholarship account instead of cash.
+- We have read USBC Rule 400 and understand that accepting a prize that breaks it can lead to loss of USBC youth membership, and that bowling in this event may affect high school or college sports eligibility.
+- For a bowler under 18, a parent, guardian or an adult we choose will be with them at all times during the event.
+- We will sign USBC's official Consent Form before the bowler bowls. You can sign it on your phone right after registering.`;
+
 export const DEFAULT_YOUTH_WAIVER = `Parent or guardian consent and release (draft, please review before use)
 
 I am the parent or legal guardian of the bowler named in this registration, who is under 18. I give permission for them to take part in this adult tournament, including bowling alongside and against adults.

@@ -8,6 +8,7 @@ import { divisionsOf } from "@/lib/format";
 
 
 type Raw = {
+  partner: string | null;
   id: number; division: string; squad: string | null; lane: string | null; first_name: string; last_name: string;
   game_number: number | null; score: number | null;
 };
@@ -16,14 +17,15 @@ export async function ScoringScreen({ id, backHref, backLabel }: { id: string; b
   const t = await tournamentById(Number(id));
   if (!t) notFound();
   const raw = await all<Raw>(
-    `SELECT e.id, e.division, e.squad, e.lane, b.first_name, b.last_name, g.game_number, g.score
+    `SELECT e.id, e.division, e.squad, e.lane, b.first_name, b.last_name, g.game_number, g.score,
+            (SELECT pb.first_name || ' ' || pb.last_name FROM entries pe JOIN bowlers pb ON pb.id = pe.bowler_id WHERE pe.team_ref = e.team_ref AND pe.id != e.id) AS partner
      FROM entries e JOIN bowlers b ON b.id = e.bowler_id LEFT JOIN games g ON g.entry_id = e.id
      WHERE e.tournament_id = ? AND e.status = 'paid' ORDER BY e.id`,
     [t.id],
   );
   const map = new Map<number, ConsoleEntry>();
   for (const r of raw) {
-    if (!map.has(r.id)) map.set(r.id, { id: r.id, name: `${r.first_name} ${r.last_name}`, division: r.division, squad: r.squad, lane: r.lane, games: {} });
+    if (!map.has(r.id)) map.set(r.id, { id: r.id, name: `${r.first_name} ${r.last_name}${r.partner ? ` (with ${r.partner})` : ""}`, division: r.division, squad: r.squad, lane: r.lane, games: {} });
     if (r.game_number && r.game_number <= t.games) map.get(r.id)!.games[r.game_number] = r.score ?? 0;
   }
   return (

@@ -23,16 +23,16 @@ export default async function TournamentList({ tournaments, empty, showKind, hid
                 {!!t.is_test && <span className="badge test" style={{ marginLeft: ".35rem" }}>Test</span>}
                 {showKind && <span className="badge" style={{ marginLeft: ".35rem" }}>TBT {groupOf(t).label}</span>}
               </span>
-              <strong>{money(t.entry_fee_cents)}</strong>
+              <strong>{money(t.entry_fee_cents)}{t.is_doubles ? " per team" : ""}</strong>
             </div>
             <h3 style={{ marginTop: "0.6rem" }}>{t.name}</h3>
             <div className="meta">{dateRange(t.start_date, t.end_date)}</div>
             <div className="meta">{t.center_name}</div>
             {t.format && <div className="meta">{t.format}</div>}
             {t.kind === "youth" && t.jr_gold_spots && <div className="meta">{t.jr_gold_spots}</div>}
-            {t.kind === "adult" && !!t.allow_youth && <div className="meta">Youth bowlers welcome with a parent or guardian waiver</div>}
+            {t.kind === "adult" && !!t.allow_youth && !t.is_doubles && <div className="meta">Youth bowlers welcome with a parent or guardian waiver</div>}
             {t.capacity ? (
-              <div className="meta">{Math.max(t.capacity - taken[i], 0)} of {t.capacity} spots left</div>
+              <div className="meta">{Math.max(t.capacity - taken[i], 0)} of {t.capacity} {t.is_doubles ? "team spots" : "spots"} left</div>
             ) : null}
           </Link>
         ))}

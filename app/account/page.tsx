@@ -7,6 +7,7 @@ import { isAdmin, requireUser } from "@/lib/auth";
 import { bowlersFor, entriesForUser, statsForBowlers, tournamentLinesForBowlers } from "@/lib/data";
 import { bowlsIn, bowlsInCutoffYear, dateLabel, genderLabel, money } from "@/lib/format";
 import { updateProfile } from "../actions/bowlers";
+import { entryPots } from "@/lib/doubles";
 import { METHOD_LABELS } from "@/lib/manualpay";
 
 export const metadata = { title: "Bowler Account" };
@@ -130,7 +131,7 @@ export default async function Account({ searchParams }: { searchParams: Promise<
                       <Link href={`/tournaments/${e.tournament_slug}`}>{e.tournament_name}</Link>
                       <div className="meta">{dateLabel(e.start_date)}</div>
                     </td>
-                    <td>{e.bowler_first} {e.bowler_last}</td>
+                    <td>{e.bowler_first} {e.bowler_last}{e.partner_last && <div className="meta">Teamed with {e.partner_first} {e.partner_last}</div>}{entryPots(e.side_pots).length > 0 && <div className="meta">Side pots: {entryPots(e.side_pots).map((p) => p.name).join(", ")}</div>}</td>
                     <td>{e.division}</td>
                     <td>
                       <StatusBadge status={e.status} />

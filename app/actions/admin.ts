@@ -3,8 +3,9 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { all, get, run } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
-import { markEntriesPaid } from "@/lib/data";
+import { markEntriesPaid, teamEntries } from "@/lib/data";
 import { back, slugify } from "@/lib/format";
+import { parsePots } from "@/lib/doubles";
 import { FLYER_MAX_BYTES, flyerType } from "@/lib/flyer";
 import { stripeClient } from "@/lib/payments";
 import { fullVideoLink, parseVideo } from "@/lib/video";
@@ -48,7 +49,12 @@ function readTournament(fd: FormData, here: string) {
     hosting_per_entry_cents: centsOrNull(fd, "hosting_per_entry"),
     added_money_cents: centsOrNull(fd, "added_money") ?? 0,
     added_money_note: str(fd, "added_money_note") || null,
+    is_doubles: fd.get("is_doubles") === "on" ? 1 : 0,
+    side_pots: str(fd, "side_pots").replace(/\r/g, "") || null,
   };
+  if (t.is_doubles) { t.kind = "adult"; t.allow_youth = 1; } // a junior on every team
+  const badPot = parsePots(t.side_pots).bad;
+  if (badPot) redirect(back(here, `Write each side pot on its own line with its price, like "High game: $10". Check this one: ${badPot}`));
   for (const k of ["lineage_per_game_cents", "hosting_per_entry_cents", "added_money_cents"] as const) {
     if (Number.isNaN(t[k])) redirect(back(here, "Enter money amounts in dollars, like 25 or 150.50."));
   }
@@ -138,6 +144,9 @@ export async function setEntryStatus(fd: FormData) {
   const backTo = str(fd, "back") || "/admin";
   const e = await get<Entry>("SELECT * FROM entries WHERE id = ?", [id]);
   if (!e) redirect(backTo);
+  // Doubles partners are paid, cancelled and refunded together.
+  const team = await teamEntries(e);
+  const what = team.length > 1 ? "Team" : "Entry";
 
   if (action === "paper_consent") {
     await run("INSERT INTO consent_forms (entry_id, method, signed_at) VALUES (?, 'paper', ?) ON CONFLICT (entry_id) DO NOTHING", [id, new Date().toISOString()]);
@@ -147,27 +156,29 @@ export async function setEntryStatus(fd: FormData) {
     // Mark every entry in the same order (same payment code) as paid.
     const ids = e.payment_ref
       ? (await all<{ id: number }>("SELECT id FROM entries WHERE payment_ref = ? AND status = 'pending'", [e.payment_ref])).map((r) => r.id)
-      : [id];
+      : team.map((m) => m.id);
     await markEntriesPaid(ids, action);
     redirect(back(backTo, `${ids.length === 1 ? "Entry" : `${ids.length} entries`} marked paid${e.payment_ref ? ` for code ${e.payment_ref}` : ""}.`, "ok"));
   }
   if (action === "cash" || action === "check" || action === "comp") {
-    if (action === "comp") await run("UPDATE entries SET amount_cents = 0 WHERE id = ?", [id]);
-    await markEntriesPaid([id], action);
-    redirect(back(backTo, "Entry marked paid.", "ok"));
+    const due = team.filter((m) => m.status !== "paid" && m.status !== "refunded").map((m) => m.id);
+    if (action === "comp") for (const m of due) await run("UPDATE entries SET amount_cents = 0 WHERE id = ?", [m]);
+    await markEntriesPaid(due, action);
+    redirect(back(backTo, `${what} marked paid.`, "ok"));
   }
   if (action === "cancel") {
-    await run("UPDATE entries SET status = 'cancelled' WHERE id = ?", [id]);
-    redirect(back(backTo, "Entry cancelled. No money was refunded.", "ok"));
+    for (const m of team) await run("UPDATE entries SET status = 'cancelled' WHERE id = ? AND status != 'refunded'", [m.id]);
+    redirect(back(backTo, `${what} cancelled. No money was refunded.`, "ok"));
   }
   if (action === "refund") {
     if (e.status !== "paid") redirect(back(backTo, "Only paid entries can be refunded."));
     if (e.payment_method === "card") {
       const stripe = stripeClient();
       if (!stripe || !e.stripe_payment_intent) redirect(back(backTo, "Stripe isn't connected, so refund this in your Stripe dashboard."));
-      await stripe.refunds.create({ payment_intent: e.stripe_payment_intent, amount: e.amount_cents });
+      const total = team.filter((m) => m.status === "paid").reduce((s, m) => s + m.amount_cents, 0);
+      await stripe.refunds.create({ payment_intent: e.stripe_payment_intent, amount: total });
     }
-    await run("UPDATE entries SET status = 'refunded' WHERE id = ?", [id]);
+    for (const m of team) await run("UPDATE entries SET status = 'refunded' WHERE id = ? AND status = 'paid'", [m.id]);
     const how = e.payment_method === "venmo" ? "in Venmo" : e.payment_method === "cashapp" ? "in Cash App" : e.payment_method === "zelle" ? "with Zelle" : "by cash or check";
     redirect(back(backTo, e.payment_method === "card" ? "Refund sent to the card on Stripe." : `Marked refunded. Send the money back ${how} yourself.`, "ok"));
   }

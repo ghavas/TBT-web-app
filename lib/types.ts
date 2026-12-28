@@ -49,6 +49,8 @@ export type Tournament = {
   flyer_version: string | null;
   video_url: string | null;
   is_test: number;
+  is_doubles: number; // one adult and one junior enter as a team; entry_fee_cents is then per team
+  side_pots: string | null; // one per line, see lib/doubles.ts
   show_money: number;
   lineage_per_game_cents: number | null;
   hosting_per_entry_cents: number | null;
@@ -80,5 +82,7 @@ export type Entry = {
   waiver_text: string | null;
   rule400_name: string | null;
   rule400_at: string | null;
+  team_ref: string | null; // shared by the two partners of a doubles team
+  side_pots: string | null;
   created_at: string;
 };

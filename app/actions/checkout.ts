@@ -2,11 +2,12 @@
 import { redirect } from "next/navigation";
 import { all, get, run } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
-import { entriesById, markEntriesPaid, registrationOpen, spotsTaken, tournamentBySlug } from "@/lib/data";
+import { entriesById, markEntriesPaid, registrationOpen, spotsTaken, teamEntries, tournamentBySlug } from "@/lib/data";
 import { PHONE_ERROR, phoneOk } from "@/lib/bowler";
 import { ageOn, back, bowlsIn, DEFAULT_YOUTH_WAIVER, divisionsOf, money, seasonStartYearFor } from "@/lib/format";
 import { fillStep, manualHoldDays, manualMethod, newPaymentCode } from "@/lib/manualpay";
 import { sendEmail } from "@/lib/email";
+import { feeShares, parsePots, potTotal, type Pot } from "@/lib/doubles";
 import { demoPaymentsAllowed, siteUrl, stripeClient } from "@/lib/payments";
 import type { Entry } from "@/lib/types";
 
@@ -17,7 +18,10 @@ export async function startCheckout(fd: FormData) {
   const t = await tournamentBySlug(slug);
   if (!t || !registrationOpen(t)) redirect(back(`/tournaments/${slug}`, "Registration for this tournament is closed."));
 
-  const bowlerIds = fd.getAll("bowler").map(Number).filter(Boolean);
+  // Doubles: one adult and one junior, entered together.
+  const adultId = Number(fd.get("adult")), juniorId = Number(fd.get("junior"));
+  if (t.is_doubles && (!adultId || !juniorId)) redirect(back(here, "Choose both bowlers on the team: one adult and one junior."));
+  const bowlerIds = t.is_doubles ? [adultId, juniorId] : fd.getAll("bowler").map(Number).filter(Boolean);
   if (bowlerIds.length === 0) redirect(back(here, "Choose at least one bowler."));
   if (fd.get("consent") !== "on") redirect(back(here, "Please check the box to give permission and accept the tournament rules."));
   // Accounts made before the phone number was required add it here.
@@ -51,6 +55,9 @@ export async function startCheckout(fd: FormData) {
   // USBC Rule 400: youth bowlers in adult events agree to take any prize as a SMART scholarship.
   const season = seasonStartYearFor(t.start_date);
   const youth = t.kind === "adult" ? owned.filter((b) => bowlsIn(b.date_of_birth, season).label === "Youth") : [];
+  if (t.is_doubles && (youth.length !== 1 || youth[0].id !== juniorId)) {
+    redirect(back(here, "A team needs one adult and one junior. Check who you picked for each."));
+  }
   const rule400Name = String(fd.get("rule400_name") ?? "").trim().replace(/\s+/g, " ");
   if (youth.length && (fd.get("rule400_agree") !== "on" || rule400Name.length < 3)) {
     redirect(back(here, `${youth.map((y) => y.first_name).join(" and ")} ${youth.length > 1 ? "are youth bowlers" : "is a youth bowler"}. Please agree to the Rule 400 scholarship waiver and type your full name.`));
@@ -62,14 +69,34 @@ export async function startCheckout(fd: FormData) {
     `SELECT * FROM entries WHERE tournament_id = ? AND bowler_id IN (${bowlerIds.map(() => "?").join(",")})`,
     [t.id, ...bowlerIds],
   );
+  if (t.is_doubles) {
+    const paid = existing.find((e) => e.status === "paid");
+    if (paid) redirect(back(here, `${owned.find((b) => b.id === paid.bowler_id)?.first_name} is already registered and paid. Contact the tournament director to change a team.`));
+  }
   const newOnes = bowlerIds.filter((id) => !existing.some((e) => e.bowler_id === id && (e.status === "paid" || e.status === "pending")));
-  if (t.capacity && (await spotsTaken(t.id)) + newOnes.length > t.capacity) {
-    redirect(back(here, "Sorry, there aren't enough spots left for that many bowlers."));
+  if (t.capacity && (await spotsTaken(t.id)) + (t.is_doubles ? Math.min(newOnes.length, 1) : newOnes.length) > t.capacity) {
+    redirect(back(here, t.is_doubles ? "Sorry, there are no team spots left." : "Sorry, there aren't enough spots left for that many bowlers."));
+  }
+
+  // A doubles bowler owes half the team fee plus their own side pots, at today's prices.
+  const teamRef = t.is_doubles ? crypto.randomUUID() : null;
+  const shares = feeShares(t.entry_fee_cents);
+  const allPots = t.is_doubles ? parsePots(t.side_pots).pots : [];
+  const potsFor = (id: number): Pot[] => {
+    const picked = fd.getAll(id === juniorId ? "pot_junior" : "pot_adult").map(String);
+    return allPots.filter((p) => picked.includes(p.name));
+  };
+  const amountFor = (id: number) => (t.is_doubles ? (id === juniorId ? shares.junior : shares.adult) + potTotal(potsFor(id)) : t.entry_fee_cents);
+  if (t.is_doubles) {
+    // Someone who had an unpaid entry with a different partner leaves that team, so it can't stay behind half filled.
+    for (const old of new Set(existing.filter((e) => e.status === "pending" && e.team_ref).map((e) => e.team_ref!))) {
+      await run("UPDATE entries SET status = 'cancelled' WHERE team_ref = ? AND status = 'pending' AND bowler_id NOT IN (?, ?)", [old, adultId, juniorId]);
+    }
   }
 
   const entryIds: number[] = [];
   for (const b of owned) {
-    const division = String(fd.get(`division_${b.id}`) ?? "");
+    const division = String(fd.get(t.is_doubles ? "division" : `division_${b.id}`) ?? "");
     if (!divisions.includes(division)) redirect(back(here, `Choose a division for ${b.first_name}.`));
     const prior = existing.find((e) => e.bowler_id === b.id);
     if (prior?.status === "paid") continue;
@@ -79,7 +106,7 @@ export async function startCheckout(fd: FormData) {
       await run(
         `UPDATE entries SET division = ?, status = 'pending', amount_cents = ?, consent_at = datetime('now'),
            created_at = datetime('now'), stripe_session_id = NULL, payment_method = NULL, payment_ref = NULL, user_id = ? WHERE id = ?`,
-        [division, t.entry_fee_cents, user.id, prior.id],
+        [division, amountFor(b.id), user.id, prior.id],
       );
       entryIds.push(prior.id);
       await run("UPDATE entries SET waiver_name = ?, waiver_at = ?, waiver_text = ? WHERE id = ?",
@@ -90,7 +117,7 @@ export async function startCheckout(fd: FormData) {
       const { lastId } = await run(
         `INSERT INTO entries (tournament_id, bowler_id, user_id, division, status, amount_cents, consent_at)
          VALUES (?, ?, ?, ?, 'pending', ?, datetime('now'))`,
-        [t.id, b.id, user.id, division, t.entry_fee_cents],
+        [t.id, b.id, user.id, division, amountFor(b.id)],
       );
       entryIds.push(lastId!);
       if (isMinor) {
@@ -100,6 +127,10 @@ export async function startCheckout(fd: FormData) {
       if (isYouth) {
         await run("UPDATE entries SET rule400_name = ?, rule400_at = ? WHERE id = ?", [rule400Name, rule400At, lastId!]);
       }
+    }
+    if (teamRef) {
+      const pots = potsFor(b.id);
+      await run("UPDATE entries SET team_ref = ?, side_pots = ? WHERE id = ?", [teamRef, pots.length ? JSON.stringify(pots) : null, entryIds.at(-1)!]);
     }
   }
   if (entryIds.length === 0) redirect(back(here, "Those bowlers are already registered and paid.", "ok"));
@@ -172,6 +203,8 @@ export async function cancelPending(fd: FormData) {
   const user = await requireUser();
   const id = Number(fd.get("id"));
   const e = await get<Entry>("SELECT * FROM entries WHERE id = ? AND user_id = ?", [id, user.id]);
-  if (e?.status === "pending") await run("UPDATE entries SET status = 'cancelled' WHERE id = ?", [id]);
+  if (e?.status === "pending") {
+    for (const m of await teamEntries(e)) await run("UPDATE entries SET status = 'cancelled' WHERE id = ? AND status = 'pending'", [m.id]);
+  }
   redirect(String(fd.get("back") ?? "/account"));
 }

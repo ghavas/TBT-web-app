@@ -8,6 +8,7 @@ import { dateLabel, money } from "@/lib/format";
 import { fillStep, manualHoldDays, manualMethod, METHOD_LABELS } from "@/lib/manualpay";
 import ConsentLink from "@/components/ConsentLink";
 import { consentNeeded } from "@/lib/consentdata";
+import { entryPots } from "@/lib/doubles";
 import StatusBadge from "@/components/StatusBadge";
 
 export const metadata = { title: "How to pay" };
@@ -32,7 +33,7 @@ export default async function ManualPay({ searchParams }: { searchParams: Promis
       {due.length > 0 && method ? (
         <>
           <p className="meta">
-            Your bowlers are on the list. Send the payment within {manualHoldDays()} days to keep their spots.
+            {rows[0].is_doubles ? "Your team is on the list. This covers the team fee and any side pots." : "Your bowlers are on the list."} Send the payment within {manualHoldDays()} days to keep their spots.
             {process.env.RESEND_API_KEY ? " We emailed you these steps too." : ""}
           </p>
           <div className="card">
@@ -79,6 +80,7 @@ export default async function ManualPay({ searchParams }: { searchParams: Promis
                 <td>
                   <strong>{e.bowler_first} {e.bowler_last}</strong>
                   <div className="meta">{e.tournament_name} · {dateLabel(e.start_date)} · {e.division}</div>
+                  {e.partner_last && <div className="meta">Teamed with {e.partner_first} {e.partner_last}</div>}{entryPots(e.side_pots).length > 0 && <div className="meta">Side pots: {entryPots(e.side_pots).map((p) => p.name).join(", ")}</div>}
                 </td>
                 <td><StatusBadge status={e.status} /></td>
                 <td className="num">{money(e.amount_cents)}</td>

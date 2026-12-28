@@ -25,11 +25,22 @@ export default function TournamentForm({ action, t }: { action: (fd: FormData) =
         <div><label htmlFor="end_date">End date <span className="hint">(if more than one day)</span></label><input id="end_date" name="end_date" type="date" defaultValue={t?.end_date ?? ""} /></div>
         <div><label htmlFor="center_name">Bowling center</label><input id="center_name" name="center_name" defaultValue={t?.center_name} required /></div>
         <div><label htmlFor="center_address">Center address</label><input id="center_address" name="center_address" defaultValue={t?.center_address ?? ""} /></div>
-        <div><label htmlFor="entry_fee">Entry fee per bowler ($)</label><input id="entry_fee" name="entry_fee" inputMode="decimal" defaultValue={t ? (t.entry_fee_cents / 100).toString() : ""} required /></div>
-        <div><label htmlFor="capacity">Spots available <span className="hint">(blank for no limit)</span></label><input id="capacity" name="capacity" type="number" min={1} defaultValue={t?.capacity ?? ""} /></div>
+        <div><label htmlFor="entry_fee">Entry fee ($) <span className="hint">(per bowler, or per team for doubles)</span></label><input id="entry_fee" name="entry_fee" inputMode="decimal" defaultValue={t ? (t.entry_fee_cents / 100).toString() : ""} required /></div>
+        <div><label htmlFor="capacity">Spots available <span className="hint">(teams for doubles; blank for no limit)</span></label><input id="capacity" name="capacity" type="number" min={1} defaultValue={t?.capacity ?? ""} /></div>
         <div><label htmlFor="games">Games per bowler</label><input id="games" name="games" type="number" min={1} max={30} defaultValue={t?.games ?? 6} /></div>
         <div><label htmlFor="registration_closes">Registration closes</label><input id="registration_closes" name="registration_closes" type="datetime-local" defaultValue={t?.registration_closes ?? ""} /></div>
       </div>
+      <details className="card" style={{ background: "var(--card-2)", marginTop: "1rem" }} open={!!t?.is_doubles}>
+        <summary><strong>Adult/junior doubles and side pots</strong></summary>
+        <label className="inline">
+          <input type="checkbox" name="is_doubles" defaultChecked={!!t?.is_doubles} />
+          <span>This is a doubles event: one adult and one junior enter as a team, and their pins are added together</span>
+        </label>
+        <p className="hint">The event page tells families the doubles pays juniors in SMART scholarship and pays no cash to anyone. Don&apos;t change this after teams have entered.</p>
+        <label htmlFor="side_pots">Side pots <span className="hint">(doubles events only, one per line with the price)</span></label>
+        <textarea id="side_pots" name="side_pots" defaultValue={t?.side_pots ?? ""} placeholder={"High game: $10\nHigh series: $10"} />
+        <p className="hint">Each bowler picks their own at sign-up. Adults win cash; juniors win SMART scholarship.</p>
+      </details>
       <label htmlFor="format">Format</label>
       <input id="format" name="format" defaultValue={t?.format ?? ""} placeholder="e.g. 6 games scratch, standings by age division" />
       <label htmlFor="divisions">Divisions <span className="hint">(separate with commas; standings are kept per division)</span></label>

@@ -162,4 +162,18 @@ export const MIGRATIONS: (string | string[])[] = [
             'Mock event for testing. The fee, games and division are placeholders.', 5000, 'Open', 4, 'open', 'adult', 1, 1, 1
      WHERE EXISTS (SELECT 1 FROM tournaments WHERE slug = 'winter-classic-2027')`,
   ],
+  // Adult/junior doubles: partners share a team_ref, and each entry keeps the side pots chosen for it.
+  "ALTER TABLE tournaments ADD COLUMN side_pots TEXT",
+  "ALTER TABLE entries ADD COLUMN team_ref TEXT",
+  "ALTER TABLE entries ADD COLUMN side_pots TEXT",
+  "CREATE INDEX IF NOT EXISTS entries_team ON entries(team_ref)",
+  // The mock memorial becomes doubles, with placeholders for what isn't decided yet.
+  [
+    "ALTER TABLE tournaments ADD COLUMN is_doubles INTEGER NOT NULL DEFAULT 0",
+    `UPDATE tournaments SET is_doubles = 1, entry_fee_cents = CASE WHEN entry_fee_cents = 5000 THEN 10000 ELSE entry_fee_cents END,
+            side_pots = 'High game: $10' || char(10) || 'High series: $10',
+            format = COALESCE(format, 'Adult/junior doubles, scratch, both bowlers'' pins added together'),
+            description = 'Mock event for testing. The team fee, games, side pots and scoring are placeholders.'
+     WHERE slug = 'test-allan-feid-sr-memorial-2027' AND is_test = 1`,
+  ],
 ];

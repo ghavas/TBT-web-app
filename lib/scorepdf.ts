@@ -34,10 +34,8 @@ function longDate(iso: string) {
 
 // Standings as they stood after a given game: later games dropped, totals and order worked out again.
 export function throughGame(s: Standings, game: number): Standings {
-  return {
-    ...s,
-    tournament: { ...s.tournament, games: game },
-    divisions: s.divisions.map((d) => ({
+  const cut = (list: Standings["divisions"]) =>
+    list.map((d) => ({
       name: d.name,
       rows: d.rows
         .map((r) => {
@@ -47,8 +45,8 @@ export function throughGame(s: Standings, game: number): Standings {
           return { ...r, games, total, gamesBowled: bowled.length, average: bowled.length ? Math.round((total / bowled.length) * 10) / 10 : null };
         })
         .sort((a, b) => b.total - a.total || a.name.localeCompare(b.name)),
-    })),
-  };
+    }));
+  return { ...s, tournament: { ...s.tournament, games: game }, divisions: cut(s.divisions), teams: s.teams && cut(s.teams) };
 }
 
 export async function scoresPdf(t: Tournament, s: Standings, opts: { game?: number } = {}): Promise<Uint8Array> {
@@ -108,10 +106,16 @@ export async function scoresPdf(t: Tournament, s: Standings, opts: { game?: numb
   };
 
   newPage();
+  // Doubles: team standings first, then every bowler on their own, which is what side pots are paid from.
+  const sections = [
+    ...(s.teams ?? []).map((d) => ({ ...d, name: `${d.name}: teams`, label: "Team" })),
+    ...s.divisions.map((d) => ({ ...d, name: s.teams ? `${d.name}: each bowler` : d.name, label: "Bowler" })),
+  ];
   if (!s.divisions.length) {
     page!.drawText("No paid entries yet.", { x: M, y: y - 14, size: 11, font, color: GREY });
   }
-  for (const div of s.divisions) {
+  for (const div of sections) {
+    cols[1].label = div.label;
     if (y - 22 - ROW * 2 < M + 20) newPage();
     page!.drawText(safe(bold, div.name), { x: M, y: y - 14, size: 12, font: bold, color: NAVY });
     y -= 22;

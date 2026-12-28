@@ -11,6 +11,7 @@ import { entriesForTournament, tournamentById, tournamentStats, type EntryRow } 
 import { ageOnAugustFirst, dateRange, money, seasonStartYearFor, bowlsIn, genderLabel } from "@/lib/format";
 import { saveAssignments, saveVideo, setEntryStatus } from "@/app/actions/admin";
 import { consentNeeded } from "@/lib/consentdata";
+import { byTeam, entryPots, parsePots } from "@/lib/doubles";
 import { METHOD_LABELS } from "@/lib/manualpay";
 
 export const metadata = { title: "Entries" };
@@ -51,8 +52,19 @@ export default async function AdminTournament({
   if (!t) notFound();
   const filter = sp.show ?? "all";
   const q = (sp.q ?? "").trim();
-  const [entries, stats] = await Promise.all([entriesForTournament(t.id, filter, q), tournamentStats(t.id)]);
+  const [found, stats, everyone] = await Promise.all([
+    entriesForTournament(t.id, filter, q), tournamentStats(t.id), t.is_doubles ? entriesForTournament(t.id, "paid") : [],
+  ]);
   const season = seasonStartYearFor(t.start_date);
+  const junior = (e: EntryRow) => bowlsIn(e.date_of_birth, season).label === "Youth";
+  const entries = t.is_doubles ? byTeam(found, junior) : found;
+  // Who is in each side pot, from paid entries. A price changed later shows as its own line.
+  const potList = new Map(parsePots(t.is_doubles ? t.side_pots : null).pots.map((p) => [`${p.name}|${p.cents}`, { ...p, adults: [] as string[], juniors: [] as string[] }]));
+  for (const e of byTeam(everyone, junior)) for (const p of entryPots(e.side_pots)) {
+    const key = `${p.name}|${p.cents}`;
+    if (!potList.has(key)) potList.set(key, { ...p, adults: [], juniors: [] });
+    potList.get(key)![junior(e) ? "juniors" : "adults"].push(`${e.bowler_first} ${e.bowler_last}`);
+  }
   const qs = new URLSearchParams({ ...(filter !== "all" ? { show: filter } : {}), ...(q ? { q } : {}) }).toString();
   const here = `/admin/tournaments/${t.id}${qs ? `?${qs}` : ""}`;
 
@@ -72,16 +84,37 @@ export default async function AdminTournament({
       <Flash searchParams={searchParams} />
 
       <div className="grid four" style={{ marginBottom: "1rem" }}>
-        <div className="stat"><div className="v">{stats.paid}{t.capacity ? <span className="meta"> / {t.capacity}</span> : null}</div><div className="l">Paid entries</div></div>
+        <div className="stat"><div className="v">{stats.paid}{t.capacity ? <span className="meta"> / {t.capacity}</span> : null}</div><div className="l">Paid {t.is_doubles ? "teams" : "entries"}</div></div>
         <div className="stat"><div className="v">{stats.pending}</div><div className="l">Unpaid{stats.manual ? ` (${stats.manual} sending by app)` : ""}</div></div>
         <div className="stat"><div className="v">{money(stats.revenue)}</div><div className="l">Collected</div></div>
         <div className="stat"><div className="v">{stats.cancelled}</div><div className="l">Cancelled or refunded</div></div>
       </div>
 
-      {byDivision.size > 0 && filter === "all" && (
+      {byDivision.size > 0 && !t.is_doubles && filter === "all" && (
         <p className="meta">
           Paid by division: {[...byDivision.entries()].map(([d, n]) => `${d} ${n}`).join(" · ")}
         </p>
+      )}
+
+      {potList.size > 0 && (
+        <div className="card table-wrap">
+          <h3>Side pots</h3>
+          <p className="hint">Paid entries only. Adults win cash; juniors win SMART scholarship.</p>
+          <table>
+            <thead><tr><th>Side pot</th><th className="num">In</th><th className="num">Total</th><th>Adults</th><th>Juniors</th></tr></thead>
+            <tbody>
+              {[...potList.entries()].map(([key, p]) => (
+                <tr key={key}>
+                  <td>{p.name}<div className="meta">{money(p.cents)} each</div></td>
+                  <td className="num">{p.adults.length + p.juniors.length}</td>
+                  <td className="num">{money(p.cents * (p.adults.length + p.juniors.length))}</td>
+                  <td>{p.adults.join(", ") || "-"}</td>
+                  <td>{p.juniors.join(", ") || "-"}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
 
       <form action={saveVideo} className="card" key={t.video_url ?? ""}>
@@ -123,6 +156,8 @@ export default async function AdminTournament({
               <tr key={e.id}>
                 <td>
                   <strong>{e.bowler_first} {e.bowler_last}</strong>
+                  {e.partner_last && <div className="meta">{junior(e) ? "Junior" : "Adult"}, teamed with {e.partner_first} {e.partner_last}</div>}
+                  {!!t.is_doubles && !e.partner_last && e.status !== "cancelled" && <div><span className="badge cancelled">No partner</span></div>}
                   {e.is_family === 0 && <> <span className="badge pending">Not registered</span></>}
                   <div className="meta">
                     {bowlsIn(e.date_of_birth, undefined, e.is_senior).label}, {genderLabel(e)}{e.date_of_birth ? `, age ${ageOnAugustFirst(e.date_of_birth, season)}` : ""}
@@ -145,7 +180,8 @@ export default async function AdminTournament({
                 </td>
                 <td>
                   <StatusBadge status={e.status} />
-                  <div className="meta">{money(e.amount_cents)}{e.payment_method ? ` · ${METHOD_LABELS[e.payment_method] ?? e.payment_method}` : ""}</div>
+                  {entryPots(e.side_pots).length > 0 && <div className="meta">Side pots: {entryPots(e.side_pots).map((p) => p.name).join(", ")}</div>}
+                  <div className="meta">{t.is_doubles ? "Their share " : ""}{money(e.amount_cents)}{e.payment_method ? ` · ${METHOD_LABELS[e.payment_method] ?? e.payment_method}` : ""}</div>
                   {e.payment_ref && <div className="meta">Code <strong>{e.payment_ref}</strong></div>}
                 </td>
                 <td><input form="assign" name={`squad_${e.id}`} defaultValue={e.squad ?? ""} style={{ width: 70 }} aria-label="Squad" /></td>
@@ -154,7 +190,7 @@ export default async function AdminTournament({
                   <form action={setEntryStatus} className="row" style={{ flexWrap: "nowrap" }}>
                     <input type="hidden" name="id" value={e.id} />
                     <input type="hidden" name="back" value={here} />
-                    <EntryActionMenu key={`${e.status}${e.consent_signed_at ?? ""}`} bowler={`${e.bowler_first} ${e.bowler_last}`} options={actionsFor(e)} />
+                    <EntryActionMenu key={`${e.status}${e.consent_signed_at ?? ""}`} bowler={`${e.bowler_first} ${e.bowler_last}${e.partner_last ? ` (payments, refunds and cancelling also apply to ${e.partner_first} ${e.partner_last})` : ""}`} options={actionsFor(e)} />
                   </form>
                 </td>
               </tr>
