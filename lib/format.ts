@@ -36,6 +36,12 @@ export function divisionsOf(t: { divisions: string }) {
     .filter(Boolean);
 }
 
+// Boys or Girls for youth bowlers, Male or Female for adults.
+export function genderLabel(b: { date_of_birth: string; category: string }) {
+  if (bowlsIn(b.date_of_birth).label === "Youth") return b.category;
+  return b.category === "Boys" ? "Male" : b.category === "Girls" ? "Female" : b.category;
+}
+
 export function publicName(first: string, last: string) {
   return `${first} ${last.charAt(0)}.`;
 }
@@ -104,7 +110,9 @@ export function bowlsInCutoffYear(today = new Date().toISOString().slice(0, 10))
   return seasonStartYearFor(today);
 }
 
-export function bowlsIn(dob: string, cutoffYear = bowlsInCutoffYear()) {
+// No birthday is kept for bowlers signed up as adults, so an empty one means Adult, and Senior is what they told us.
+export function bowlsIn(dob: string, cutoffYear = bowlsInCutoffYear(), saidSenior: number | null = 0): { label: string; senior: boolean; age: number | null } {
+  if (!dob) return { label: saidSenior ? "Adult*" : "Adult", senior: !!saidSenior, age: null };
   const age = ageOnAugustFirst(dob, cutoffYear);
   if (age <= 18) return { label: "Youth", senior: false, age };
   return { label: age > 50 ? "Adult*" : "Adult", senior: age > 50, age };

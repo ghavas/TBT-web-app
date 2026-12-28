@@ -49,6 +49,7 @@ export type EntryRow = Entry & {
   bowler_first: string;
   bowler_last: string;
   date_of_birth: string;
+  is_senior: number;
   category: string;
   usbc_id: string | null;
   average: number | null;
@@ -65,7 +66,7 @@ export type EntryRow = Entry & {
 
 const ENTRY_SELECT = `
   SELECT e.*, b.first_name AS bowler_first, b.last_name AS bowler_last, b.date_of_birth, b.category,
-         b.usbc_id, b.average, b.graduation_year, b.is_family,
+         b.usbc_id, b.average, b.graduation_year, b.is_family, b.is_senior,
          u.email AS account_email, u.first_name AS account_first, u.last_name AS account_last, u.phone AS account_phone,
          t.name AS tournament_name, t.slug AS tournament_slug, t.start_date
   FROM entries e

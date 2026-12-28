@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Flash from "@/components/Flash";
 import { all } from "@/lib/db";
-import { bowlsIn, bowlsInCutoffYear } from "@/lib/format";
+import { bowlsIn, bowlsInCutoffYear, genderLabel } from "@/lib/format";
 import { setBowlerFamily } from "@/app/actions/admin";
 
 export const metadata = { title: "Bowler accounts" };
@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 type Row = {
   user_id: number; email: string; first_name: string; last_name: string; phone: string | null;
   bowler_id: number | null; b_first: string | null; b_last: string | null; date_of_birth: string | null;
-  category: string | null; average: number | null; usbc_id: string | null; is_family: number | null; entries: number;
+  category: string | null; average: number | null; usbc_id: string | null; is_family: number | null; is_senior: number | null; entries: number;
 };
 
 export default async function Accounts({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
@@ -24,7 +24,7 @@ export default async function Accounts({ searchParams }: { searchParams: Promise
   if (onlyUnregistered) where.push("b.is_family = 0");
   const rows = await all<Row>(
     `SELECT u.id AS user_id, u.email, u.first_name, u.last_name, u.phone,
-            b.id AS bowler_id, b.first_name AS b_first, b.last_name AS b_last, b.date_of_birth, b.category, b.average, b.usbc_id, b.is_family,
+            b.id AS bowler_id, b.first_name AS b_first, b.last_name AS b_last, b.date_of_birth, b.category, b.average, b.usbc_id, b.is_family, b.is_senior,
             (SELECT COUNT(*) FROM entries e WHERE e.bowler_id = b.id AND e.status = 'paid') AS entries
      FROM users u LEFT JOIN bowlers b ON b.user_id = u.id
      ${where.length ? "WHERE " + where.join(" AND ") : ""}
@@ -54,7 +54,7 @@ export default async function Accounts({ searchParams }: { searchParams: Promise
       </form>
       <div className="card table-wrap">
         <table>
-          <thead><tr><th>Account holder</th><th>Bowler</th><th>Bowls in</th><th>Boys/Girls</th><th>Age Aug 1, {cutoff}</th><th>Entering average</th><th>USBC ID</th><th className="num">Paid entries</th><th></th></tr></thead>
+          <thead><tr><th>Account holder</th><th>Bowler</th><th>Bowls in</th><th>Gender</th><th>Age Aug 1, {cutoff}</th><th>Entering average</th><th>USBC ID</th><th className="num">Paid entries</th><th></th></tr></thead>
           <tbody>
             {rows.length === 0 && (
               <tr><td colSpan={9} className="meta">{onlyUnregistered ? "Every bowler is registered with their family." : "No accounts match."}</td></tr>
@@ -66,8 +66,8 @@ export default async function Accounts({ searchParams }: { searchParams: Promise
                   {r.b_first ? `${r.b_first} ${r.b_last}` : <span className="meta">No bowlers yet</span>}
                   {r.is_family === 0 && <div><span className="badge pending">Not registered</span></div>}
                 </td>
-                <td>{r.date_of_birth ? bowlsIn(r.date_of_birth, cutoff).label : ""}</td>
-                <td>{r.category ?? ""}</td>
+                <td>{r.date_of_birth !== null ? bowlsIn(r.date_of_birth, cutoff, r.is_senior).label : ""}</td>
+                <td>{r.category ? genderLabel({ date_of_birth: r.date_of_birth ?? "", category: r.category }) : ""}</td>
                 <td>{r.date_of_birth ? bowlsIn(r.date_of_birth, cutoff).age : ""}</td>
                 <td>{r.average ?? ""}</td>
                 <td>{r.usbc_id ?? (r.bowler_id ? <span className="meta">None given</span> : "")}</td>

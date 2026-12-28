@@ -3,7 +3,7 @@ import Flash from "@/components/Flash";
 import StatusBadge from "@/components/StatusBadge";
 import { isAdmin, requireUser } from "@/lib/auth";
 import { bowlersFor, entriesForUser, statsForBowlers, tournamentLinesForBowlers } from "@/lib/data";
-import { bowlsIn, bowlsInCutoffYear, dateLabel, money } from "@/lib/format";
+import { bowlsIn, bowlsInCutoffYear, dateLabel, genderLabel, money } from "@/lib/format";
 import { updateProfile } from "../actions/bowlers";
 import { METHOD_LABELS } from "@/lib/manualpay";
 
@@ -53,8 +53,8 @@ export default async function Account({ searchParams }: { searchParams: Promise<
                       {b.first_name} {b.last_name}
                       {b.is_family === 0 && <div><span className="badge pending">Not registered</span></div>}
                     </td>
-                    <td>{bowlsIn(b.date_of_birth, cutoff).label}<div className="meta">{b.category}</div></td>
-                    <td>{bowlsIn(b.date_of_birth, cutoff).age}</td>
+                    <td>{bowlsIn(b.date_of_birth, cutoff, b.is_senior).label}<div className="meta">{genderLabel(b)}</div></td>
+                    <td>{bowlsIn(b.date_of_birth, cutoff).age ?? "-"}</td>
                     <td>{b.average ?? "-"}</td>
                     <td>{b.usbc_id ?? "-"}</td>
                     <td><strong>{stats.get(b.id)?.average ?? "-"}</strong></td>
@@ -66,8 +66,8 @@ export default async function Account({ searchParams }: { searchParams: Promise<
                 ))}
               </tbody>
             </table>
-            {bowlers.some((b) => bowlsIn(b.date_of_birth, cutoff).senior) && <p className="hint">* Senior, over 50</p>}
-            {bowlers.some((b) => !b.usbc_id || b.average === null) && (
+            {bowlers.some((b) => bowlsIn(b.date_of_birth, cutoff, b.is_senior).senior) && <p className="hint">* Senior, over 50</p>}
+            {bowlers.some((b) => (!b.usbc_id && bowlsIn(b.date_of_birth, cutoff).label === "Youth") || b.average === null) && (
               <p className="hint">Each bowler needs an entering average and USBC ID. Tap Edit to add any that are missing.</p>
             )}
           </div>
@@ -160,7 +160,7 @@ export default async function Account({ searchParams }: { searchParams: Promise<
           <label htmlFor="pe">Email</label>
           <input id="pe" value={user.email} disabled />
           <label htmlFor="pp">Mobile phone</label>
-          <input id="pp" name="phone" defaultValue={user.phone ?? ""} />
+          <input id="pp" name="phone" type="tel" autoComplete="tel" defaultValue={user.phone ?? ""} required />
           <div className="form-actions"><button className="btn" type="submit">Save</button></div>
         </form>
       </details>

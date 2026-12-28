@@ -5,7 +5,7 @@ import StatusBadge from "@/components/StatusBadge";
 import { requireUser } from "@/lib/auth";
 import { all } from "@/lib/db";
 import { bowlersFor, registrationOpen, tournamentBySlug } from "@/lib/data";
-import { ageOn, ageOnAugustFirst, bowlsIn, dateRange, DEFAULT_YOUTH_WAIVER, divisionsOf, money, RULE_400_TEXT, seasonStartYearFor, suggestDivision } from "@/lib/format";
+import { ageOn, ageOnAugustFirst, bowlsIn, dateRange, DEFAULT_YOUTH_WAIVER, divisionsOf, money, RULE_400_TEXT, seasonStartYearFor, suggestDivision, genderLabel } from "@/lib/format";
 import type { Entry } from "@/lib/types";
 import { startCheckout } from "@/app/actions/checkout";
 import { demoPaymentsAllowed, stripeClient } from "@/lib/payments";
@@ -61,7 +61,7 @@ export default async function Register({
           <h3>Who's bowling?</h3>
           {bowlers.map((b) => {
             const e = entries.find((x) => x.bowler_id === b.id);
-            const age = ageOnAugustFirst(b.date_of_birth, season);
+            const age = b.date_of_birth ? ageOnAugustFirst(b.date_of_birth, season) : 99; // no birthday is kept for adults
             const paid = e?.status === "paid";
             const minor = minorIds.includes(b.id);
             const blocked = minor && !t.allow_youth;
@@ -75,8 +75,8 @@ export default async function Register({
                       <strong>{b.first_name} {b.last_name}</strong>
                       <span className="meta">
                         {adult
-                          ? ` · age ${ageOn(b.date_of_birth, t.start_date)} on the first day${minor ? (blocked ? " · this event is 18 and older" : " · needs the youth waiver") : ""}${youthIds.includes(b.id) && !blocked ? " · Rule 400 scholarship waiver" : ""}`
-                          : ` · ${b.category}, age ${age} on Aug 1, ${season}`}
+                          ? ` · ${b.date_of_birth ? `age ${ageOn(b.date_of_birth, t.start_date)} on the first day` : `${bowlsIn(b.date_of_birth, season, b.is_senior).label}, ${genderLabel(b)}`}${minor ? (blocked ? " · this event is 18 and older" : " · needs the youth waiver") : ""}${youthIds.includes(b.id) && !blocked ? " · Rule 400 scholarship waiver" : ""}`
+                          : b.date_of_birth ? ` · ${b.category}, age ${age} on Aug 1, ${season}` : ` · Adult, ${genderLabel(b)}`}
                         {b.average ? ` · ${b.average} avg` : ""}
                       </span>
                     </span>
@@ -124,6 +124,12 @@ export default async function Register({
               <label htmlFor="rule400_name">Full name of the parent or guardian (or the bowler, if 18), typed as your signature</label>
               <input id="rule400_name" name="rule400_name" autoComplete="name" />
             </div>
+          )}
+          {!user.phone?.trim() && (
+            <>
+              <label htmlFor="contact_phone">Your mobile phone <span className="hint">(how the tournament director reaches you)</span></label>
+              <input id="contact_phone" name="contact_phone" type="tel" autoComplete="tel" required />
+            </>
           )}
           <h3 style={{ marginTop: "1rem" }}>How would you like to pay?</h3>
           {choices.length === 0 && <div className="alert info">Online payment isn't set up yet. Please contact the tournament director.</div>}

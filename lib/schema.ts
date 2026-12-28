@@ -142,4 +142,6 @@ export const MIGRATIONS = [
   "ALTER TABLE tournaments ADD COLUMN added_money_cents INTEGER NOT NULL DEFAULT 0",
   "ALTER TABLE tournaments ADD COLUMN added_money_note TEXT",
   "ALTER TABLE tournaments ADD COLUMN video_url TEXT",
+  // Adults say whether they are Senior (over 50), since their birthday is not asked for.
+  "ALTER TABLE bowlers ADD COLUMN is_senior INTEGER NOT NULL DEFAULT 0",
 ];

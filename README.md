@@ -15,7 +15,7 @@ Registration, online payment, an admin dashboard and live scoring for youth scho
 
 **For families**
 - One account per family. The parent or guardian signs up (18 and older) and adds each bowler. Kids never get their own logins.
-- Bowler profile: name, date of birth, Boys or Girls, and optionally USBC ID, entering average and graduation year. Nothing else (no home address, school or ID numbers).
+- Bowler profile: name, Youth or Adult, and entering average. Youth bowlers also give a date of birth, Boys or Girls, and a USBC ID (SMART scholarship money is tied to it). Adults give Male or Female; no birthday is asked for, and the USBC ID is optional. Nothing else (no home address, school or ID numbers).
 - Browse tournaments, see spots left, register several bowlers at once, and pay with Venmo, Cash App or Zelle (or a card through Stripe, if you ever turn it on). The age division is suggested from the bowler's age on August 1, the way USBC youth ages work.
 - Venmo, Cash App and Zelle: the family gets a payment code like TBT-7K3QX, your handle, the exact amount and a button to open the app. They put the code in the payment note. The spot is held for 3 days (you can change this).
 - A public entry list for each event: every registered bowler by division (full names for signed-in visitors, first name and last initial for everyone else), marked Paid or Unpaid. Cancelled and refunded entries drop off.

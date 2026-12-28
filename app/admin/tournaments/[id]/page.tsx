@@ -7,7 +7,7 @@ import FilterMenu from "@/components/FilterMenu";
 import StatusBadge from "@/components/StatusBadge";
 import TournamentMenu from "@/components/TournamentMenu";
 import { entriesForTournament, tournamentById, tournamentStats, type EntryRow } from "@/lib/data";
-import { ageOnAugustFirst, dateRange, money, seasonStartYearFor, bowlsIn } from "@/lib/format";
+import { ageOnAugustFirst, dateRange, money, seasonStartYearFor, bowlsIn, genderLabel } from "@/lib/format";
 import { saveAssignments, saveVideo, setEntryStatus } from "@/app/actions/admin";
 import { METHOD_LABELS } from "@/lib/manualpay";
 
@@ -121,9 +121,9 @@ export default async function AdminTournament({
                   <strong>{e.bowler_first} {e.bowler_last}</strong>
                   {e.is_family === 0 && <> <span className="badge pending">Not registered</span></>}
                   <div className="meta">
-                    {bowlsIn(e.date_of_birth).label}, {e.category}, age {ageOnAugustFirst(e.date_of_birth, season)}
+                    {bowlsIn(e.date_of_birth, undefined, e.is_senior).label}, {genderLabel(e)}{e.date_of_birth ? `, age ${ageOnAugustFirst(e.date_of_birth, season)}` : ""}
                     {e.average ? ` · ${e.average} avg` : ""}
-                    {e.usbc_id ? ` · USBC ID ${e.usbc_id}` : " · no USBC ID given"}
+                    {e.usbc_id ? ` · USBC ID ${e.usbc_id}` : bowlsIn(e.date_of_birth).label === "Youth" ? " · no USBC ID given" : ""}
                   </div>
                   {e.waiver_name && <div className="meta">Youth waiver: {e.waiver_name}, {new Date(e.waiver_at!).toLocaleDateString("en-US")}</div>}
                   {e.rule400_name && <div className="meta"><span className="badge pending">Prize as SMART scholarship</span> Rule 400 waiver: {e.rule400_name}, {new Date(e.rule400_at!).toLocaleDateString("en-US")}</div>}

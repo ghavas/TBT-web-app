@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { get, run } from "@/lib/db";
 import { isAdmin } from "@/lib/auth";
 import { createSession, destroySession } from "@/lib/session";
+import { PHONE_ERROR, phoneOk } from "@/lib/bowler";
 import { sendEmail } from "@/lib/email";
 import { siteUrl } from "@/lib/payments";
 import { back } from "@/lib/format";
@@ -24,6 +25,7 @@ export async function signup(fd: FormData) {
 
   if (!first || !last) redirect(back(here, "Please enter your first and last name."));
   if (!EMAIL_RE.test(email)) redirect(back(here, "Please enter a valid email address."));
+  if (!phoneOk(phone)) redirect(back(here, PHONE_ERROR));
   if (password.length < 8) redirect(back(here, "Your password needs at least 8 characters."));
   if (fd.get("adult") !== "on") redirect(back(here, "Accounts are for adults. A parent or guardian adds bowlers under 18."));
 
@@ -33,7 +35,7 @@ export async function signup(fd: FormData) {
   const hash = await bcrypt.hash(password, 11);
   const { lastId } = await run(
     "INSERT INTO users (email, password_hash, first_name, last_name, phone) VALUES (?, ?, ?, ?, ?)",
-    [email, hash, first, last, phone || null],
+    [email, hash, first, last, phone],
   );
   await createSession(lastId!);
   redirect(next === "/account" ? "/account?ok=" + encodeURIComponent("Welcome! Add your bowlers to get started.") : next);

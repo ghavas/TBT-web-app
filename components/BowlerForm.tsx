@@ -1,5 +1,9 @@
+"use client";
+import { useState } from "react";
 import type { Bowler } from "@/lib/types";
-import { bowlsInCutoffYear } from "@/lib/format";
+import { bowlsIn, bowlsInCutoffYear } from "@/lib/format";
+
+type Kind = "" | "youth" | "adult";
 
 export default function BowlerForm({
   action,
@@ -15,6 +19,9 @@ export default function BowlerForm({
   askFamily?: boolean;
 }) {
   const cutoff = bowlsInCutoffYear();
+  const saved = bowler ? bowlsIn(bowler.date_of_birth, cutoff, bowler.is_senior) : null;
+  const [type, setType] = useState<Kind>(saved ? (saved.label === "Youth" ? "youth" : "adult") : "");
+  const adult = type === "adult";
   return (
     <form action={action} className="card">
       {bowler && <input type="hidden" name="id" value={bowler.id} />}
@@ -29,26 +36,52 @@ export default function BowlerForm({
           <input id="last_name" name="last_name" defaultValue={bowler?.last_name} required />
         </div>
         <div>
-          <label htmlFor="date_of_birth">Date of birth <span className="hint">(sets Bowls in and the age division)</span></label>
-          <input id="date_of_birth" name="date_of_birth" type="date" defaultValue={bowler?.date_of_birth} required />
-        </div>
-        <div>
-          <label htmlFor="category">Boys or girls</label>
-          <select id="category" name="category" defaultValue={bowler?.category ?? ""} required>
+          <label htmlFor="bowler_type">Youth or adult</label>
+          <select id="bowler_type" name="bowler_type" value={type} onChange={(e) => setType(e.target.value as Kind)} required>
             <option value="" disabled>Choose…</option>
-            <option value="Boys">Boys / Men</option>
-            <option value="Girls">Girls / Women</option>
+            <option value="youth">Youth (18 or under on Aug 1, {cutoff})</option>
+            <option value="adult">Adult (over 18 on Aug 1, {cutoff})</option>
           </select>
         </div>
-        <div>
-          <label htmlFor="usbc_id">USBC ID <span className="hint">(on the USBC card; used to check averages)</span></label>
-          <input id="usbc_id" name="usbc_id" defaultValue={bowler?.usbc_id ?? ""} placeholder="e.g. 1234-56789" required />
-        </div>
+        {type === "youth" && (
+          <div>
+            <label htmlFor="date_of_birth">Date of birth <span className="hint">(sets the age division)</span></label>
+            <input id="date_of_birth" name="date_of_birth" type="date" defaultValue={saved?.label === "Youth" ? bowler?.date_of_birth : ""} required />
+          </div>
+        )}
+        {type && (
+          <div>
+            <label htmlFor="category">{adult ? "Gender" : "Boys or girls"}</label>
+            <select id="category" name="category" defaultValue={bowler?.category ?? ""} required>
+              <option value="" disabled>Choose…</option>
+              <option value="Boys">{adult ? "Male" : "Boys"}</option>
+              <option value="Girls">{adult ? "Female" : "Girls"}</option>
+            </select>
+          </div>
+        )}
+        {type && (
+          <div>
+            <label htmlFor="usbc_id">USBC ID <span className="hint">{adult ? "(optional)" : "(required; any SMART scholarship money is tied to it)"}</span></label>
+            <input id="usbc_id" name="usbc_id" defaultValue={bowler?.usbc_id ?? ""} placeholder="e.g. 1234-56789" required={!adult} />
+          </div>
+        )}
         <div>
           <label htmlFor="average">Entering average</label>
           <input id="average" name="average" type="number" min={0} max={300} defaultValue={bowler?.average ?? ""} required />
         </div>
       </div>
+      {adult && (
+        <>
+          <label className="inline">
+            <input type="checkbox" name="adult_confirm" defaultChecked={!!saved && saved.label !== "Youth"} required />
+            <span>This bowler was over 18 on August 1, {cutoff}.</span>
+          </label>
+          <label className="inline">
+            <input type="checkbox" name="is_senior" defaultChecked={!!saved?.senior} />
+            <span>Senior: this bowler was over 50 on August 1, {cutoff}.</span>
+          </label>
+        </>
+      )}
       {askFamily && (
         <fieldset className="family-q" style={{ marginTop: "1rem", border: "1px solid var(--field-line)", borderRadius: 10, padding: ".8rem 1rem" }}>
           <legend><strong>Is this bowler part of your family?</strong></legend>
@@ -66,9 +99,6 @@ export default function BowlerForm({
         </fieldset>
       )}
       <p className="hint" style={{ marginTop: "0.8rem" }}>
-        Bowls in is set from the date of birth: Youth if 18 or under on Aug 1, {cutoff}, Adult if older, and Adult* (Senior) if over 50.
-      </p>
-      <p className="hint">
         We only ask for what the tournament needs. Bowlers under 18 don't get their own logins; the parent or guardian
         manages everything from this account. Adults bowling in adult events can add themselves here too.
       </p>

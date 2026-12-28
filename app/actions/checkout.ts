@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { all, get, run } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { entriesById, markEntriesPaid, registrationOpen, spotsTaken, tournamentBySlug } from "@/lib/data";
+import { PHONE_ERROR, phoneOk } from "@/lib/bowler";
 import { ageOn, back, bowlsIn, DEFAULT_YOUTH_WAIVER, divisionsOf, money, seasonStartYearFor } from "@/lib/format";
 import { fillStep, manualHoldDays, manualMethod, newPaymentCode } from "@/lib/manualpay";
 import { sendEmail } from "@/lib/email";
@@ -19,6 +20,12 @@ export async function startCheckout(fd: FormData) {
   const bowlerIds = fd.getAll("bowler").map(Number).filter(Boolean);
   if (bowlerIds.length === 0) redirect(back(here, "Choose at least one bowler."));
   if (fd.get("consent") !== "on") redirect(back(here, "Please check the box to give permission and accept the tournament rules."));
+  // Accounts made before the phone number was required add it here.
+  if (!user.phone?.trim()) {
+    const phone = String(fd.get("contact_phone") ?? "").trim();
+    if (!phoneOk(phone)) redirect(back(here, PHONE_ERROR));
+    await run("UPDATE users SET phone = ? WHERE id = ?", [phone, user.id]);
+  }
   const payWith = String(fd.get("pay_with") ?? "card");
   const manual = payWith === "card" ? undefined : manualMethod(payWith);
   const cardOk = !!stripeClient() || demoPaymentsAllowed();

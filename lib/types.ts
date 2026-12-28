@@ -13,7 +13,8 @@ export type Bowler = {
   user_id: number;
   first_name: string;
   last_name: string;
-  date_of_birth: string;
+  date_of_birth: string; // empty for bowlers signed up as adults
+  is_senior: number;
   category: string;
   usbc_id: string | null;
   average: number | null;

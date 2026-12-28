@@ -29,8 +29,8 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
         </div>
         <label htmlFor="email">Email</label>
         <input id="email" name="email" type="email" autoComplete="email" required />
-        <label htmlFor="phone">Mobile phone <span className="hint">(for tournament-day updates)</span></label>
-        <input id="phone" name="phone" type="tel" autoComplete="tel" />
+        <label htmlFor="phone">Mobile phone <span className="hint">(how the tournament director reaches you)</span></label>
+        <input id="phone" name="phone" type="tel" autoComplete="tel" required />
         <label htmlFor="password">Password <span className="hint">(at least 8 characters)</span></label>
         <input id="password" name="password" type="password" autoComplete="new-password" minLength={8} required />
         <label className="inline">
