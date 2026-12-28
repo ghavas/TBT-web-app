@@ -133,6 +133,11 @@ export default async function Register({
               <span><strong>{c.label}</strong><br /><span className="hint">{c.hint}</span></span>
             </label>
           ))}
+          <div className="alert info" style={{ margin: "1rem 0 0" }}>
+            <strong>Live video notice for bowlers and parents:</strong> This event may be streamed live on Facebook and shown on this
+            website, where anyone can watch. Bowlers, including those under 18, may be seen or heard, and the video may stay
+            online afterward. If you have questions or concerns, contact the tournament director before the event.
+          </div>
           <label className="inline">
             <input type="checkbox" name="consent" required />
             <span>
