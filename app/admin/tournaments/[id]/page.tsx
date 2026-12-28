@@ -6,7 +6,7 @@ import FilterMenu from "@/components/FilterMenu";
 import StatusBadge from "@/components/StatusBadge";
 import TournamentMenu from "@/components/TournamentMenu";
 import { entriesForTournament, tournamentById, tournamentStats, type EntryRow } from "@/lib/data";
-import { ageOnAugustFirst, dateRange, money, seasonStartYearFor } from "@/lib/format";
+import { ageOnAugustFirst, dateRange, money, seasonStartYearFor, bowlsIn } from "@/lib/format";
 import { saveAssignments, setEntryStatus } from "@/app/actions/admin";
 import { METHOD_LABELS } from "@/lib/manualpay";
 
@@ -108,7 +108,7 @@ export default async function AdminTournament({
                   <strong>{e.bowler_first} {e.bowler_last}</strong>
                   {e.is_family === 0 && <> <span className="badge pending">Not registered</span></>}
                   <div className="meta">
-                    {e.category}, age {ageOnAugustFirst(e.date_of_birth, season)}
+                    {bowlsIn(e.date_of_birth).label}, {e.category}, age {ageOnAugustFirst(e.date_of_birth, season)}
                     {e.average ? ` · ${e.average} avg` : ""}
                     {e.usbc_id ? ` · USBC ID ${e.usbc_id}` : " · no USBC ID given"}
                   </div>

@@ -1,4 +1,5 @@
 import type { Bowler } from "@/lib/types";
+import { bowlsInCutoffYear } from "@/lib/format";
 
 export default function BowlerForm({
   action,
@@ -13,6 +14,7 @@ export default function BowlerForm({
   submitLabel: string;
   askFamily?: boolean;
 }) {
+  const cutoff = bowlsInCutoffYear();
   return (
     <form action={action} className="card">
       {bowler && <input type="hidden" name="id" value={bowler.id} />}
@@ -27,11 +29,11 @@ export default function BowlerForm({
           <input id="last_name" name="last_name" defaultValue={bowler?.last_name} required />
         </div>
         <div>
-          <label htmlFor="date_of_birth">Date of birth <span className="hint">(sets the age division)</span></label>
+          <label htmlFor="date_of_birth">Date of birth <span className="hint">(sets Bowls in and the age division)</span></label>
           <input id="date_of_birth" name="date_of_birth" type="date" defaultValue={bowler?.date_of_birth} required />
         </div>
         <div>
-          <label htmlFor="category">Bowls in</label>
+          <label htmlFor="category">Boys or girls</label>
           <select id="category" name="category" defaultValue={bowler?.category ?? ""} required>
             <option value="" disabled>Choose…</option>
             <option value="Boys">Boys / Men</option>
@@ -39,12 +41,12 @@ export default function BowlerForm({
           </select>
         </div>
         <div>
-          <label htmlFor="usbc_id">USBC ID <span className="hint">(on the USBC card; the director uses it to check averages)</span></label>
-          <input id="usbc_id" name="usbc_id" defaultValue={bowler?.usbc_id ?? ""} placeholder="e.g. 1234-56789" />
+          <label htmlFor="usbc_id">USBC ID <span className="hint">(on the USBC card; used to check averages)</span></label>
+          <input id="usbc_id" name="usbc_id" defaultValue={bowler?.usbc_id ?? ""} placeholder="e.g. 1234-56789" required />
         </div>
         <div>
-          <label htmlFor="average">Entering average <span className="hint">(optional)</span></label>
-          <input id="average" name="average" type="number" min={0} max={300} defaultValue={bowler?.average ?? ""} />
+          <label htmlFor="average">Entering average</label>
+          <input id="average" name="average" type="number" min={0} max={300} defaultValue={bowler?.average ?? ""} required />
         </div>
         <div>
           <label htmlFor="graduation_year">High school graduation year <span className="hint">(optional)</span></label>
@@ -68,6 +70,9 @@ export default function BowlerForm({
         </fieldset>
       )}
       <p className="hint" style={{ marginTop: "0.8rem" }}>
+        Bowls in is set from the date of birth: Youth if 18 or under on Aug 1, {cutoff}, Adult if older, and Adult* (Senior) if over 50.
+      </p>
+      <p className="hint">
         We only ask for what the tournament needs. Bowlers under 18 don't get their own logins; the parent or guardian
         manages everything from this account. Adults bowling in adult events can add themselves here too.
       </p>

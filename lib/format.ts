@@ -86,3 +86,15 @@ If the bowler needs urgent medical care and I can't be reached, I allow tourname
 To the extent the law allows, I release the tournament director, staff and the bowling center from claims arising from the bowler's ordinary participation, except those caused by gross negligence or willful misconduct.
 
 I understand that prize money in an adult event may affect a youth bowler's USBC youth eligibility, and that checking this is my responsibility.`;
+
+// "Bowls in" group, set by age on August 1 at the end of the current bowling season (Aug 1, 2027 for the 2026-27 season):
+// 18 or under is Youth, over 18 is Adult, and over 50 is Adult with an asterisk for Senior.
+export function bowlsInCutoffYear(today = new Date().toISOString().slice(0, 10)) {
+  return seasonStartYearFor(today) + 1;
+}
+
+export function bowlsIn(dob: string, cutoffYear = bowlsInCutoffYear()) {
+  const age = ageOnAugustFirst(dob, cutoffYear);
+  if (age <= 18) return { label: "Youth", senior: false, age };
+  return { label: age > 50 ? "Adult*" : "Adult", senior: age > 50, age };
+}

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Flash from "@/components/Flash";
 import { all } from "@/lib/db";
-import { ageOnAugustFirst, seasonStartYearFor } from "@/lib/format";
+import { bowlsIn, bowlsInCutoffYear } from "@/lib/format";
 import { setBowlerFamily } from "@/app/actions/admin";
 
 export const metadata = { title: "Bowler accounts" };
@@ -31,7 +31,7 @@ export default async function Accounts({ searchParams }: { searchParams: Promise
      ORDER BY u.last_name, u.first_name, b.first_name LIMIT 500`,
     args,
   );
-  const season = seasonStartYearFor(new Date().toISOString().slice(0, 10));
+  const cutoff = bowlsInCutoffYear();
   const backTo = `/admin/accounts${onlyUnregistered || q ? "?" + new URLSearchParams({ ...(q ? { q } : {}), ...(onlyUnregistered ? { show: "unregistered" } : {}) }).toString() : ""}`;
   return (
     <>
@@ -54,10 +54,10 @@ export default async function Accounts({ searchParams }: { searchParams: Promise
       </form>
       <div className="card table-wrap">
         <table>
-          <thead><tr><th>Account holder</th><th>Bowler</th><th>Boys/Girls</th><th>Age</th><th>Entering average</th><th>USBC ID</th><th className="num">Paid entries</th><th></th></tr></thead>
+          <thead><tr><th>Account holder</th><th>Bowler</th><th>Bowls in</th><th>Boys/Girls</th><th>Age Aug 1, {cutoff}</th><th>Entering average</th><th>USBC ID</th><th className="num">Paid entries</th><th></th></tr></thead>
           <tbody>
             {rows.length === 0 && (
-              <tr><td colSpan={8} className="meta">{onlyUnregistered ? "Every bowler is registered with their family." : "No accounts match."}</td></tr>
+              <tr><td colSpan={9} className="meta">{onlyUnregistered ? "Every bowler is registered with their family." : "No accounts match."}</td></tr>
             )}
             {rows.map((r, i) => (
               <tr key={`${r.user_id}-${r.bowler_id ?? i}`}>
@@ -66,8 +66,9 @@ export default async function Accounts({ searchParams }: { searchParams: Promise
                   {r.b_first ? `${r.b_first} ${r.b_last}` : <span className="meta">No bowlers yet</span>}
                   {r.is_family === 0 && <div><span className="badge pending">Not registered</span></div>}
                 </td>
+                <td>{r.date_of_birth ? bowlsIn(r.date_of_birth, cutoff).label : ""}</td>
                 <td>{r.category ?? ""}</td>
-                <td>{r.date_of_birth ? ageOnAugustFirst(r.date_of_birth, season) : ""}</td>
+                <td>{r.date_of_birth ? bowlsIn(r.date_of_birth, cutoff).age : ""}</td>
                 <td>{r.average ?? ""}</td>
                 <td>{r.usbc_id ?? (r.bowler_id ? <span className="meta">None given</span> : "")}</td>
                 <td className="num">{r.bowler_id ? r.entries : ""}</td>
@@ -86,6 +87,7 @@ export default async function Accounts({ searchParams }: { searchParams: Promise
           </tbody>
         </table>
       </div>
+      <p className="hint">Bowls in: Youth if 18 or under on Aug 1, {cutoff}; Adult if older; Adult* marks Senior, over 50.</p>
     </>
   );
 }

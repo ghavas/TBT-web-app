@@ -22,9 +22,11 @@ function readBowler(fd: FormData, here: string) {
   if (str(fd, "ask_family") && !["yes", "no"].includes(str(fd, "is_family"))) redirect(back(here, "Please say whether this bowler is part of your family."));
   if (!b.first_name || !b.last_name) redirect(back(here, "Please enter the bowler's first and last name."));
   if (!/^\d{4}-\d{2}-\d{2}$/.test(b.date_of_birth)) redirect(back(here, "Please enter a date of birth."));
-  if (!["Boys", "Girls"].includes(b.category)) redirect(back(here, "Please choose who this bowler bowls with."));
-  if (b.average !== null && (b.average < 0 || b.average > 300)) redirect(back(here, "Average must be between 0 and 300."));
-  if (b.usbc_id && !/^[0-9A-Za-z-]{4,20}$/.test(b.usbc_id)) redirect(back(here, "That USBC ID doesn't look right."));
+  if (!["Boys", "Girls"].includes(b.category)) redirect(back(here, "Please choose boys or girls for this bowler."));
+  if (b.average === null) redirect(back(here, "Please enter the bowler's entering average."));
+  if (b.average < 0 || b.average > 300) redirect(back(here, "Average must be between 0 and 300."));
+  if (!b.usbc_id) redirect(back(here, "Please enter the bowler's USBC ID so the average can be checked."));
+  if (!/^[0-9A-Za-z-]{4,20}$/.test(b.usbc_id)) redirect(back(here, "That USBC ID doesn't look right."));
   return b;
 }
 

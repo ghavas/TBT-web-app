@@ -3,7 +3,7 @@ import Flash from "@/components/Flash";
 import StatusBadge from "@/components/StatusBadge";
 import { isAdmin, requireUser } from "@/lib/auth";
 import { bowlersFor, entriesForUser, statsForBowlers, tournamentLinesForBowlers } from "@/lib/data";
-import { ageOnAugustFirst, dateLabel, money, seasonStartYearFor } from "@/lib/format";
+import { bowlsIn, bowlsInCutoffYear, dateLabel, money } from "@/lib/format";
 import { updateProfile } from "../actions/bowlers";
 import { METHOD_LABELS } from "@/lib/manualpay";
 
@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 export default async function Account({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const user = await requireUser("/account");
   const [bowlers, entries] = await Promise.all([bowlersFor(user.id), entriesForUser(user.id)]);
-  const season = seasonStartYearFor(new Date().toISOString().slice(0, 10));
+  const cutoff = bowlsInCutoffYear();
   const ids = bowlers.map((b) => b.id);
   const [stats, lines] = await Promise.all([statsForBowlers(ids), tournamentLinesForBowlers(ids)]);
   const anyStats = bowlers.some((b) => stats.get(b.id));
@@ -44,7 +44,7 @@ export default async function Account({ searchParams }: { searchParams: Promise<
           <div className="table-wrap">
             <table>
               <thead>
-                <tr><th>Name</th><th>Bowls in</th><th>Age Aug 1, {season}</th><th>Entering average</th><th>USBC ID</th><th>Tournament average</th><th className="num">Games bowled</th><th className="num">Tournaments</th><th>Last tournament</th><th></th></tr>
+                <tr><th>Name</th><th>Bowls in</th><th>Age Aug 1, {cutoff}</th><th>Entering average</th><th>USBC ID</th><th>Tournament average</th><th className="num">Games bowled</th><th className="num">Tournaments</th><th>Last tournament</th><th></th></tr>
               </thead>
               <tbody>
                 {bowlers.map((b) => (
@@ -53,8 +53,8 @@ export default async function Account({ searchParams }: { searchParams: Promise<
                       {b.first_name} {b.last_name}
                       {b.is_family === 0 && <div><span className="badge pending">Not registered</span></div>}
                     </td>
-                    <td>{b.category}</td>
-                    <td>{ageOnAugustFirst(b.date_of_birth, season)}</td>
+                    <td>{bowlsIn(b.date_of_birth, cutoff).label}<div className="meta">{b.category}</div></td>
+                    <td>{bowlsIn(b.date_of_birth, cutoff).age}</td>
                     <td>{b.average ?? "-"}</td>
                     <td>{b.usbc_id ?? "-"}</td>
                     <td><strong>{stats.get(b.id)?.average ?? "-"}</strong></td>
@@ -66,6 +66,10 @@ export default async function Account({ searchParams }: { searchParams: Promise<
                 ))}
               </tbody>
             </table>
+            {bowlers.some((b) => bowlsIn(b.date_of_birth, cutoff).senior) && <p className="hint">* Senior, over 50</p>}
+            {bowlers.some((b) => !b.usbc_id || b.average === null) && (
+              <p className="hint">Each bowler needs an entering average and USBC ID. Tap Edit to add any that are missing.</p>
+            )}
           </div>
         )}
       </div>
