@@ -1,25 +1,32 @@
 import "server-only";
+import { currentUser, isAdmin } from "./auth";
 import { all, get, run } from "./db";
 import type { Bowler, Entry, Tournament } from "./types";
 import { manualHoldDays } from "./manualpay";
+
+// Test events exist for admins only: to anyone else, scorekeepers included, it's as if they aren't there.
+async function hideTests<T extends { is_test: number }>(list: T[]): Promise<T[]> {
+  if (!list.some((t) => t.is_test) || isAdmin(await currentUser())) return list;
+  return list.filter((t) => !t.is_test);
+}
 
 export async function listTournaments(opts: { includeDrafts?: boolean; kind?: "youth" | "adult" } = {}) {
   const where: string[] = [];
   const args: string[] = [];
   if (!opts.includeDrafts) where.push("status != 'draft'");
   if (opts.kind) { where.push("kind = ?"); args.push(opts.kind); }
-  return all<Tournament>(
+  return hideTests(await all<Tournament>(
     `SELECT * FROM tournaments ${where.length ? "WHERE " + where.join(" AND ") : ""} ORDER BY start_date ASC`,
     args,
-  );
+  ));
 }
 
 export async function tournamentBySlug(slug: string) {
-  return get<Tournament>("SELECT * FROM tournaments WHERE slug = ?", [slug]);
+  return (await hideTests(await all<Tournament>("SELECT * FROM tournaments WHERE slug = ?", [slug])))[0];
 }
 
 export async function tournamentById(id: number) {
-  return get<Tournament>("SELECT * FROM tournaments WHERE id = ?", [id]);
+  return (await hideTests(await all<Tournament>("SELECT * FROM tournaments WHERE id = ?", [id])))[0];
 }
 
 // Spots taken: paid entries, unpaid card entries started in the last hour (someone is at checkout),
@@ -63,6 +70,7 @@ export type EntryRow = Entry & {
   tournament_slug: string;
   start_date: string;
   tournament_kind: "youth" | "adult";
+  is_test: number;
   consent_signed_at: string | null;
   consent_method: "screen" | "paper" | null;
 };
@@ -71,7 +79,7 @@ const ENTRY_SELECT = `
   SELECT e.*, b.first_name AS bowler_first, b.last_name AS bowler_last, b.date_of_birth, b.category,
          b.usbc_id, b.average, b.graduation_year, b.is_family, b.is_senior,
          u.email AS account_email, u.first_name AS account_first, u.last_name AS account_last, u.phone AS account_phone,
-         t.name AS tournament_name, t.slug AS tournament_slug, t.start_date, t.kind AS tournament_kind,
+         t.name AS tournament_name, t.slug AS tournament_slug, t.start_date, t.kind AS tournament_kind, t.is_test,
          c.signed_at AS consent_signed_at, c.method AS consent_method
   FROM entries e
   JOIN bowlers b ON b.id = e.bowler_id
@@ -154,7 +162,7 @@ export async function statsForBowlers(bowlerIds: number[]): Promise<Map<number, 
     `SELECT e.bowler_id, COUNT(DISTINCT e.tournament_id) AS tournaments, COUNT(g.id) AS games,
             COALESCE(SUM(g.score), 0) AS pins, MAX(g.score) AS high_game, MAX(t.start_date) AS last_date
      FROM entries e JOIN games g ON g.entry_id = e.id JOIN tournaments t ON t.id = e.tournament_id
-     WHERE e.status = 'paid' AND e.bowler_id IN (${bowlerIds.map(() => "?").join(",")})
+     WHERE e.status = 'paid' AND t.is_test = 0 AND e.bowler_id IN (${bowlerIds.map(() => "?").join(",")})
      GROUP BY e.bowler_id`,
     bowlerIds,
   );
@@ -171,7 +179,7 @@ export async function tournamentLinesForBowlers(bowlerIds: number[]) {
   return all<TournamentLine>(
     `SELECT e.bowler_id, t.name, t.slug, t.start_date, COUNT(g.id) AS games, SUM(g.score) AS pins, MAX(g.score) AS high_game
      FROM entries e JOIN games g ON g.entry_id = e.id JOIN tournaments t ON t.id = e.tournament_id
-     WHERE e.status = 'paid' AND e.bowler_id IN (${bowlerIds.map(() => "?").join(",")})
+     WHERE e.status = 'paid' AND t.is_test = 0 AND e.bowler_id IN (${bowlerIds.map(() => "?").join(",")})
      GROUP BY e.id ORDER BY t.start_date DESC`,
     bowlerIds,
   );

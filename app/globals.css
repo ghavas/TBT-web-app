@@ -231,3 +231,7 @@ main:has(.admin-area) .alert.info { background: #e5edfa; color: #1f3f75; border-
 /* Consent form signing */
 .sign-pad { display: block; width: 100%; height: 170px; margin-top: .4rem; background: #fff; border: 2px solid var(--field-line); border-radius: 10px; touch-action: none; cursor: crosshair; }
 .consent-terms { padding-left: 1.3rem; } .consent-terms li { margin-bottom: .5rem; overflow-wrap: anywhere; }
+
+/* Test events */
+.test-banner { background: #6d3fc0; color: #fff; border-radius: 10px; padding: .6rem .9rem; margin-bottom: 1rem; }
+.badge.test { background: #6d3fc0; color: #fff; }

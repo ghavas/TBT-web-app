@@ -48,6 +48,7 @@ export type Tournament = {
   youth_waiver: string | null;
   flyer_version: string | null;
   video_url: string | null;
+  is_test: number;
   show_money: number;
   lineage_per_game_cents: number | null;
   hosting_per_entry_cents: number | null;

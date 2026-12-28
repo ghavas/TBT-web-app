@@ -1,3 +1,4 @@
+import TestBanner from "@/components/TestBanner";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { currentUser } from "@/lib/auth";
@@ -31,6 +32,7 @@ export default async function TournamentPage({ params }: { params: Promise<{ slu
 
   return (
     <>
+      <TestBanner on={t.is_test} />
       <div className="spread">
         <StatusBadge status={full && t.status === "open" ? "closed" : t.status} />
         <div className="row">

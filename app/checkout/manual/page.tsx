@@ -1,3 +1,4 @@
+import TestBanner from "@/components/TestBanner";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth";
@@ -26,6 +27,7 @@ export default async function ManualPay({ searchParams }: { searchParams: Promis
 
   return (
     <div className="narrow">
+      <TestBanner on={rows[0].is_test} pay />
       <h1>{due.length ? `Pay with ${label}` : "You're all paid"}</h1>
       {due.length > 0 && method ? (
         <>

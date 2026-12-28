@@ -1,4 +1,4 @@
-import { currentUser, isScorekeeper } from "@/lib/auth";
+import { currentUser, isAdmin, isScorekeeper } from "@/lib/auth";
 import { get, run } from "@/lib/db";
 
 type Body = { entryId?: number; game?: number; total?: number | null };
@@ -12,10 +12,11 @@ export async function POST(req: Request) {
   if (!isScorekeeper(user)) return Response.json({ error: "Not allowed" }, { status: 403 });
 
   const body = (await req.json().catch(() => ({}))) as Body;
-  const entry = await get<{ id: number; status: string; games: number }>(
-    "SELECT e.id, e.status, t.games FROM entries e JOIN tournaments t ON t.id = e.tournament_id WHERE e.id = ?",
+  const entry = await get<{ id: number; status: string; games: number; is_test: number }>(
+    "SELECT e.id, e.status, t.games, t.is_test FROM entries e JOIN tournaments t ON t.id = e.tournament_id WHERE e.id = ?",
     [Number(body.entryId)],
   );
+  if (entry?.is_test && !isAdmin(user)) return Response.json({ error: "Not allowed" }, { status: 403 });
   if (!entry || entry.status !== "paid") return Response.json({ error: "Only paid entries can be scored." }, { status: 400 });
   const game = Number(body.game);
   if (!Number.isInteger(game) || game < 1 || game > entry.games) return Response.json({ error: "Bad game number." }, { status: 400 });

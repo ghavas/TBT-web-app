@@ -67,7 +67,7 @@ export default function EventCalendar({ tournaments, month }: { tournaments: Tou
               )}
               {events.map((t) => (
                 <Link key={t.id} href={registrationOpen(t) ? `/register/${t.slug}` : `/tournaments/${t.slug}`} className={`cal-event ${groupOf(t).tag}`}>
-                  <span className={`cal-tag ${groupOf(t).tag}`}>{groupOf(t).label}</span> {t.name}
+                  <span className={`cal-tag ${groupOf(t).tag}`}>{groupOf(t).label}</span> {!!t.is_test && <span className="badge test">Test</span>} {t.name}
                   {!registrationOpen(t) && <span className="cal-note"> · {day < today ? "results" : "details"}</span>}
                 </Link>
               ))}

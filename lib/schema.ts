@@ -126,7 +126,8 @@ CREATE TABLE IF NOT EXISTS password_resets (
 `;
 
 // Changes for databases made by an earlier version. Each runs once; errors mean it already ran.
-export const MIGRATIONS = [
+// In a grouped entry, the later statements run only when the first one does, so they happen exactly once.
+export const MIGRATIONS: (string | string[])[] = [
   "ALTER TABLE entries ADD COLUMN payment_ref TEXT",
   "CREATE INDEX IF NOT EXISTS entries_ref ON entries(payment_ref)",
   "ALTER TABLE tournaments ADD COLUMN format TEXT",
@@ -152,4 +153,13 @@ export const MIGRATIONS = [
   "ALTER TABLE tournaments ADD COLUMN video_url TEXT",
   // Adults say whether they are Senior (over 50), since their birthday is not asked for.
   "ALTER TABLE bowlers ADD COLUMN is_senior INTEGER NOT NULL DEFAULT 0",
+  // Test events, seen by admins only. The director's mock Winter Classic becomes one, and gets a mock memorial beside it.
+  [
+    "ALTER TABLE tournaments ADD COLUMN is_test INTEGER NOT NULL DEFAULT 0",
+    "UPDATE tournaments SET is_test = 1 WHERE slug = 'winter-classic-2027'",
+    `INSERT INTO tournaments (slug, name, start_date, center_name, center_address, description, entry_fee_cents, divisions, games, status, kind, allow_youth, live_scoring, is_test)
+     SELECT 'test-allan-feid-sr-memorial-2027', 'TEST Annual Allan Feid Sr. Memorial Tournament', '2027-08-21', 'Boonton Lanes', 'Boonton, NJ',
+            'Mock event for testing. The fee, games and division are placeholders.', 5000, 'Open', 4, 'open', 'adult', 1, 1, 1
+     WHERE EXISTS (SELECT 1 FROM tournaments WHERE slug = 'winter-classic-2027')`,
+  ],
 ];

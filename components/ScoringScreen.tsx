@@ -1,3 +1,4 @@
+import TestBanner from "@/components/TestBanner";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import ScoringConsole, { type ConsoleEntry } from "@/components/ScoringConsole";
@@ -27,6 +28,7 @@ export async function ScoringScreen({ id, backHref, backLabel }: { id: string; b
   }
   return (
     <>
+      <TestBanner on={t.is_test} />
       <p className="meta"><Link href={backHref}>← {backLabel}</Link></p>
       <h1>Live scoring: {t.name}</h1>
       <div className="card" style={{ marginBottom: "1rem" }}>

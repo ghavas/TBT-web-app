@@ -42,6 +42,7 @@ function readTournament(fd: FormData, here: string) {
     kind: str(fd, "kind") === "adult" ? "adult" : "youth",
     allow_youth: fd.get("allow_youth") === "on" ? 1 : 0,
     youth_waiver: str(fd, "youth_waiver") || null,
+    is_test: fd.get("is_test") === "on" ? 1 : 0,
     show_money: fd.get("show_money") === "on" ? 1 : 0,
     lineage_per_game_cents: centsOrNull(fd, "lineage_per_game"),
     hosting_per_entry_cents: centsOrNull(fd, "hosting_per_entry"),

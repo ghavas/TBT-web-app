@@ -23,7 +23,7 @@ export default async function ScorekeeperHome() {
     return (
       <div className="card spread" key={t.id}>
         <div>
-          <h3 style={{ margin: 0 }}>{t.name}</h3>
+          <h3 style={{ margin: 0 }}>{t.name} {!!t.is_test && <span className="badge test">Test</span>}</h3>
           <div className="meta">{dateRange(t.start_date, t.end_date)} · {t.center_name}</div>
           <div className="meta">{c?.bowlers ?? 0} bowlers · {c?.scored ?? 0} of {total} game scores entered</div>
         </div>

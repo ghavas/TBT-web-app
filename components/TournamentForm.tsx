@@ -9,6 +9,10 @@ export default function TournamentForm({ action, t }: { action: (fd: FormData) =
   return (
     <form action={action} className="card">
       {t && <input type="hidden" name="id" value={t.id} />}
+      <label className="inline" style={{ marginTop: 0 }}>
+        <input type="checkbox" name="is_test" defaultChecked={!!t?.is_test} />
+        <span><strong>Test event</strong> <span className="hint">Only admins can see it, register, score and sign forms. It isn&apos;t counted in averages or money totals. Cancel test entries before unchecking this.</span></span>
+      </label>
       <label htmlFor="kind">Type</label>
       <select id="kind" name="kind" defaultValue={t?.kind ?? "youth"}>
         <option value="youth">Youth tournament (youth page)</option>

@@ -17,8 +17,8 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
   const families = await get<{ n: number }>("SELECT COUNT(*) AS n FROM users");
   const bowlers = await get<{ n: number }>("SELECT COUNT(*) AS n FROM bowlers");
   const unregistered = await get<{ n: number }>("SELECT COUNT(*) AS n FROM bowlers WHERE is_family = 0");
-  const totalPaid = stats.reduce((s, x) => s + x.paid, 0);
-  const revenue = stats.reduce((s, x) => s + x.revenue, 0);
+  const totalPaid = stats.reduce((s, x, i) => s + (tournaments[i].is_test ? 0 : x.paid), 0);
+  const revenue = stats.reduce((s, x, i) => s + (tournaments[i].is_test ? 0 : x.revenue), 0);
 
   return (
     <>
@@ -61,7 +61,7 @@ export default async function AdminHome({ searchParams }: { searchParams: Promis
                   <Link href={`/admin/tournaments/${t.id}`}><strong>{t.name}</strong></Link>
                   <div className="meta">{t.kind === "adult" ? "Adult · " : ""}{dateRange(t.start_date, t.end_date)} · {t.center_name}</div>
                 </td>
-                <td><StatusBadge status={t.status} /></td>
+                <td><StatusBadge status={t.status} />{!!t.is_test && <div><span className="badge test">Test event</span></div>}</td>
                 <td className="num">{stats[i].paid}{t.capacity ? ` / ${t.capacity}` : ""}</td>
                 <td className="num">{stats[i].pending}</td>
                 <td className="num">{stats[i].manual ? <Link href={`/admin/tournaments/${t.id}?show=manual`}>{stats[i].manual}</Link> : 0}</td>

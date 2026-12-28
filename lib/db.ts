@@ -27,7 +27,11 @@ async function ensureReady(): Promise<Client> {
     ready = (async () => {
       await c.execute("PRAGMA foreign_keys = ON").catch(() => {});
       await c.executeMultiple(SCHEMA);
-      for (const m of MIGRATIONS) await c.execute(m).catch(() => {});
+      for (const m of MIGRATIONS) {
+        if (typeof m === "string") { await c.execute(m).catch(() => {}); continue; }
+        // One transaction, so a group is done completely or not at all.
+        await c.batch(m, "write").catch((e: unknown) => { if (!/duplicate column/i.test(String(e))) console.error("Database update failed", e); });
+      }
     })();
   }
   try {

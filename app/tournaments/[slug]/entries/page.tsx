@@ -1,3 +1,4 @@
+import TestBanner from "@/components/TestBanner";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { currentUser } from "@/lib/auth";
@@ -33,6 +34,7 @@ export default async function EntryList({ params }: { params: Promise<{ slug: st
 
   return (
     <>
+      <TestBanner on={t.is_test} />
       <p className="meta"><Link href={`/tournaments/${t.slug}`}>← Tournament details</Link></p>
       <h1>{t.name}: entry list</h1>
       <p className="meta">{dateRange(t.start_date, t.end_date)} · {t.center_name}</p>

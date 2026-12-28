@@ -1,3 +1,4 @@
+import TestBanner from "@/components/TestBanner";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Flash from "@/components/Flash";
@@ -60,6 +61,7 @@ export default async function AdminTournament({
 
   return (
     <>
+      <TestBanner on={t.is_test} />
       <div className="spread">
         <div>
           <h1>{t.name}</h1>
