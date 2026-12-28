@@ -4,6 +4,7 @@ import "./globals.css";
 import { currentUser, isAdmin, isScorekeeper } from "@/lib/auth";
 import { logout } from "./actions/auth";
 import Menu from "@/components/Menu";
+import { AF_MEMORIAL } from "@/lib/annual";
 
 export const metadata: Metadata = {
   title: { default: "True Bowling Tournaments", template: "%s | True Bowling Tournaments" },
@@ -30,6 +31,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                   { href: "/youth", label: "TBT Youth" },
                   { href: "/adult", label: "TBT Adult" },
                   { href: "/other-tournaments", label: "Other Tournaments" },
+                  { href: AF_MEMORIAL.path, label: AF_MEMORIAL.name },
                 ]}
               />
               {user ? (
