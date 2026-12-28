@@ -37,8 +37,7 @@ export default async function TournamentPage({ params }: { params: Promise<{ slu
       <h1 style={{ marginTop: "0.6rem" }}>{t.name}</h1>
       {t.kind === "adult" && (
         <p className="meta">
-          <Link href="/adult">Adult Tournaments</Link>
-          {t.allow_youth ? " · Youth bowlers under 18 may enter with a parent or guardian waiver" : " · Bowlers 18 and older"}
+          {t.allow_youth ? "Youth bowlers under 18 may enter with a parent or guardian waiver" : "Bowlers 18 and older"}
         </p>
       )}
       <p className="meta">

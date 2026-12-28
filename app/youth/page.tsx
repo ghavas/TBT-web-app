@@ -28,13 +28,6 @@ export default async function YouthPage() {
         <div className="card"><h3>Age divisions</h3><p className="meta">Bowlers compete in age divisions set by each tournament, using their age on August 1.</p></div>
       </div>
       <TournamentList tournaments={tournaments} empty="New youth tournaments will be posted here soon." />
-      <div className="card spread" style={{ marginTop: "1.5rem" }}>
-        <div>
-          <h3 style={{ margin: 0 }}>Looking for adult events?</h3>
-          <p className="meta" style={{ margin: 0 }}>Adult tournaments are open to youth bowlers too, with a parent or guardian waiver.</p>
-        </div>
-        <Link className="btn ghost" href="/adult">Adult Tournaments</Link>
-      </div>
     </>
   );
 }

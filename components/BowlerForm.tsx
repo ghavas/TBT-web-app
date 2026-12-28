@@ -48,10 +48,6 @@ export default function BowlerForm({
           <label htmlFor="average">Entering average</label>
           <input id="average" name="average" type="number" min={0} max={300} defaultValue={bowler?.average ?? ""} required />
         </div>
-        <div>
-          <label htmlFor="graduation_year">High school graduation year <span className="hint">(optional)</span></label>
-          <input id="graduation_year" name="graduation_year" type="number" min={2020} max={2045} defaultValue={bowler?.graduation_year ?? ""} />
-        </div>
       </div>
       {askFamily && (
         <fieldset className="family-q" style={{ marginTop: "1rem", border: "1px solid var(--field-line)", borderRadius: 10, padding: ".8rem 1rem" }}>

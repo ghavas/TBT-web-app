@@ -18,7 +18,7 @@ export default async function AdultPage() {
         </p>
         <div className="row">
           <a className="btn gold" href="#upcoming">See upcoming events</a>
-          <Link className="btn ghost" href="/signup?next=/adult">Create an account</Link>
+          <Link className="btn ghost" href="/signup?next=/adult">Create a Bowler Account</Link>
         </div>
       </section>
       <div className="grid three" style={{ marginBottom: "1.5rem" }}>

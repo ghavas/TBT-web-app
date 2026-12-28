@@ -36,7 +36,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 <>
                   <Link href="/account">Bowler Account</Link>
                   {isAdmin(user) && <Link href="/admin" className="admin-link">Admin</Link>}
-                  {isScorekeeper(user) && <Link href="/scorekeeper">Enter scores</Link>}
+                  {isScorekeeper(user) && !isAdmin(user) && <Link href="/scorekeeper">Enter scores</Link>}
                   <form action={logout}>
                     <button className="linklike" type="submit">Sign out</button>
                   </form>
@@ -44,7 +44,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               ) : (
                 <>
                   <Link href="/login">Sign in</Link>
-                  <Link href="/signup">Create account</Link>
                 </>
               )}
             </nav>

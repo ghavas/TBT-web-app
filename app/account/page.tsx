@@ -88,13 +88,7 @@ export default async function Account({ searchParams }: { searchParams: Promise<
               return (
                 <div key={b.id} style={{ marginBottom: "1rem" }}>
                   <h3>{b.first_name} {b.last_name}</h3>
-                  {s.last_date && <p className="meta" style={{ marginTop: "-.4rem" }}>Last tournament: {dateLabel(s.last_date)}</p>}
-                  <div className="grid four" style={{ marginBottom: ".6rem" }}>
-                    <div className="stat"><div className="v">{s.average}</div><div className="l">Tournament average</div></div>
-                    <div className="stat"><div className="v">{s.tournaments}</div><div className="l">Tournaments</div></div>
-                    <div className="stat"><div className="v">{s.games}</div><div className="l">Games bowled</div></div>
-                    <div className="stat"><div className="v">{s.high_game}</div><div className="l">High game</div></div>
-                  </div>
+                  <p className="meta" style={{ marginTop: "-.4rem" }}>High game {s.high_game}</p>
                   <div className="table-wrap">
                     <table>
                       <thead><tr><th>Tournament</th><th className="num">Games</th><th className="num">Average</th><th className="num">High</th></tr></thead>

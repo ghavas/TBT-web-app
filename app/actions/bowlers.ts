@@ -16,7 +16,6 @@ function readBowler(fd: FormData, here: string) {
     category: str(fd, "category"),
     usbc_id: str(fd, "usbc_id") || null,
     average: intOrNull(str(fd, "average")),
-    graduation_year: intOrNull(str(fd, "graduation_year")),
     is_family: str(fd, "is_family") === "no" ? 0 : 1,
   };
   if (str(fd, "ask_family") && !["yes", "no"].includes(str(fd, "is_family"))) redirect(back(here, "Please say whether this bowler is part of your family."));
@@ -35,9 +34,9 @@ export async function addBowler(fd: FormData) {
   const next = str(fd, "next");
   const b = readBowler(fd, "/account/bowlers/new" + (next ? `?next=${encodeURIComponent(next)}` : ""));
   await run(
-    `INSERT INTO bowlers (user_id, first_name, last_name, date_of_birth, category, usbc_id, average, graduation_year, is_family)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    [user.id, b.first_name, b.last_name, b.date_of_birth, b.category, b.usbc_id, b.average, b.graduation_year, b.is_family],
+    `INSERT INTO bowlers (user_id, first_name, last_name, date_of_birth, category, usbc_id, average, is_family)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+    [user.id, b.first_name, b.last_name, b.date_of_birth, b.category, b.usbc_id, b.average, b.is_family],
   );
   revalidatePath("/account");
   if (next.startsWith("/register/")) redirect(next);
@@ -53,9 +52,9 @@ export async function updateBowler(fd: FormData) {
   // Without the question on the form, keep what was saved before.
   const isFamily = str(fd, "ask_family") ? b.is_family : owned.is_family;
   await run(
-    `UPDATE bowlers SET first_name=?, last_name=?, date_of_birth=?, category=?, usbc_id=?, average=?, graduation_year=?, is_family=?
+    `UPDATE bowlers SET first_name=?, last_name=?, date_of_birth=?, category=?, usbc_id=?, average=?, is_family=?
      WHERE id = ? AND user_id = ?`,
-    [b.first_name, b.last_name, b.date_of_birth, b.category, b.usbc_id, b.average, b.graduation_year, isFamily, id, user.id],
+    [b.first_name, b.last_name, b.date_of_birth, b.category, b.usbc_id, b.average, isFamily, id, user.id],
   );
   redirect("/account?ok=" + encodeURIComponent("Bowler details saved."));
 }

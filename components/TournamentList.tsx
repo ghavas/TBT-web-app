@@ -4,20 +4,23 @@ import { dateRange, money } from "@/lib/format";
 import type { Tournament } from "@/lib/types";
 import StatusBadge from "./StatusBadge";
 
-export default async function TournamentList({ tournaments, empty }: { tournaments: Tournament[]; empty: string }) {
+export default async function TournamentList({ tournaments, empty, showKind, hidePast, heading = "Upcoming tournaments" }: { tournaments: Tournament[]; empty: string; showKind?: boolean; hidePast?: boolean; heading?: string | null }) {
   const today = new Date().toISOString().slice(0, 10);
   const upcoming = tournaments.filter((t) => (t.end_date ?? t.start_date) >= today && t.status !== "completed");
   const past = tournaments.filter((t) => !upcoming.includes(t)).reverse();
   const taken = await Promise.all(upcoming.map((t) => spotsTaken(t.id)));
   return (
     <>
-      <h2 id="upcoming">Upcoming tournaments</h2>
+      {heading ? <h2 id="upcoming">{heading}</h2> : <span id="upcoming" />}
       {upcoming.length === 0 && <div className="card meta">{empty}</div>}
       <div className="grid two">
         {upcoming.map((t, i) => (
           <Link key={t.id} href={`/tournaments/${t.slug}`} className="card tcard">
             <div className="spread">
-              <StatusBadge status={t.status} />
+              <span>
+                <StatusBadge status={t.status} />
+                {showKind && <span className="badge" style={{ marginLeft: ".35rem" }}>{t.kind === "adult" ? "TBT Adult" : "TBT Youth"}</span>}
+              </span>
               <strong>{money(t.entry_fee_cents)}</strong>
             </div>
             <h3 style={{ marginTop: "0.6rem" }}>{t.name}</h3>
@@ -32,7 +35,7 @@ export default async function TournamentList({ tournaments, empty }: { tournamen
           </Link>
         ))}
       </div>
-      {past.length > 0 && (
+      {!hidePast && past.length > 0 && (
         <>
           <h2 style={{ marginTop: "1.5rem" }}>Past tournaments</h2>
           <div className="card">
