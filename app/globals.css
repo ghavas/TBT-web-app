@@ -195,7 +195,10 @@ main:has(.admin-area) .alert.info { background: #e5edfa; color: #1f3f75; border-
 .cal-tag { display: inline-block; font-size: .68rem; font-weight: 800; padding: .05rem .35rem; border-radius: 999px; }
 .cal-tag.youth { background: var(--gold); color: #0a1930; }
 .cal-tag.adult { background: #4f7cc4; color: #fff; }
+.cal-tag.both { background: #7fd6b0; color: #0a1930; }
 .cal-note { color: var(--muted); }
+.cal-annual { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .6rem; text-decoration: none; color: var(--text); border: 1px solid #7fd6b0; border-radius: 8px; padding: .55rem .75rem; margin-bottom: .7rem; font-size: .92rem; }
+.cal-annual:hover { background: rgba(127, 214, 176, .1); }
 @media (max-width: 640px) {
   .cal-grid { display: block; }
   .cal-wd, .cal-day.blank, .cal-day.empty { display: none; }

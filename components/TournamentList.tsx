@@ -1,3 +1,4 @@
+import { groupOf } from "@/lib/annual";
 import Link from "next/link";
 import { spotsTaken } from "@/lib/data";
 import { dateRange, money } from "@/lib/format";
@@ -19,7 +20,7 @@ export default async function TournamentList({ tournaments, empty, showKind, hid
             <div className="spread">
               <span>
                 <StatusBadge status={t.status} />
-                {showKind && <span className="badge" style={{ marginLeft: ".35rem" }}>{t.kind === "adult" ? "TBT Adult" : "TBT Youth"}</span>}
+                {showKind && <span className="badge" style={{ marginLeft: ".35rem" }}>TBT {groupOf(t).label}</span>}
               </span>
               <strong>{money(t.entry_fee_cents)}</strong>
             </div>
