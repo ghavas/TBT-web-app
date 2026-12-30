@@ -133,7 +133,7 @@ export async function saveVideo(fd: FormData) {
   const video = await fullVideoLink(parsed);
   await run("UPDATE tournaments SET video_url = ? WHERE id = ?", [video.link, id]);
   redirect(back(here, video.player
-    ? "Live video added. It shows on the live scores page within 10 seconds."
+    ? "Live video added. It shows on the live scores page within 30 seconds."
     : "Link saved as a Watch on Facebook button, because that link can't play on the page. To show the video itself, open it on Facebook in a web browser and copy the address from the top of the browser.", "ok"));
 }
 

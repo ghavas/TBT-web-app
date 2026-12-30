@@ -38,7 +38,7 @@ export default async function ScorekeeperHome() {
   return (
     <>
       <h1>Scorekeeper dashboard</h1>
-      <p className="meta">Hi {user?.first_name}. Pick an event to enter final game scores. They show on the live page within 10 seconds.</p>
+      <p className="meta">Hi {user?.first_name}. Pick an event to enter final game scores. They show on the live page within 30 seconds.</p>
       <h2>Today and upcoming</h2>
       {soon.length ? soon.map(row) : <div className="card meta">No upcoming events.</div>}
       {past.length > 0 && (<><h2 style={{ marginTop: "1.5rem" }}>Past events</h2>{past.map(row)}</>)}

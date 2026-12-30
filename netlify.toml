@@ -1,0 +1,11 @@
+# Netlify hosting (free plan: 300 credits a month, a hard limit; the whole site pauses when they run out).
+# Every production deploy costs 15 credits, so a push to main goes live only when the commit message
+# contains [deploy]. Group changes into one push and mark only that one. Preview builds are free.
+[build]
+  command = "next build"
+  publish = ".next"
+  # Exit code 0 skips the build, 1 runs it.
+  ignore = "[ \"$CONTEXT\" = production ] && ! git log -1 --pretty=%B | grep -qiF '[deploy]'"
+
+[build.environment]
+  NODE_VERSION = "22"

@@ -3,6 +3,9 @@ import { useEffect, useState } from "react";
 import type { Standings } from "@/lib/standings";
 import LiveVideoPlayer from "./LiveVideoPlayer";
 
+// Every open phone asks this often, and the host counts each request, so shorter costs more on a tournament day.
+const REFRESH_MS = 20_000;
+
 export default function LiveBoard({ initial, slug }: { initial: Standings; slug: string }) {
   const [data, setData] = useState(initial);
   const [division, setDivision] = useState(initial.divisions[0]?.name ?? "");
@@ -11,7 +14,9 @@ export default function LiveBoard({ initial, slug }: { initial: Standings; slug:
 
   useEffect(() => {
     let stop = false;
+    let last = Date.now();
     const tick = async () => {
+      last = Date.now();
       try {
         const r = await fetch(`/api/tournaments/${slug}/live`, { cache: "no-store" });
         if (!r.ok) throw new Error();
@@ -21,8 +26,11 @@ export default function LiveBoard({ initial, slug }: { initial: Standings; slug:
         if (!stop) setStale(true);
       }
     };
-    const id = setInterval(tick, 10000);
-    return () => { stop = true; clearInterval(id); };
+    // Checks only while the page is on screen, and catches up right away when someone comes back to it.
+    const id = setInterval(() => { if (!document.hidden) tick(); }, REFRESH_MS);
+    const back = () => { if (!document.hidden && Date.now() - last >= REFRESH_MS) tick(); };
+    document.addEventListener("visibilitychange", back);
+    return () => { stop = true; clearInterval(id); document.removeEventListener("visibilitychange", back); };
   }, [slug]);
 
   const teams = !!data.teams && view === "teams";
@@ -33,7 +41,7 @@ export default function LiveBoard({ initial, slug }: { initial: Standings; slug:
   return (
     <>
       <p className="meta">
-        <span className="pulse" /> Final game scores · {lastGame ? `through game ${lastGame} of ${data.tournament.games}` : "bowling hasn't started"} · updates every 10 seconds, last at <span suppressHydrationWarning>{new Date(data.updatedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</span>
+        <span className="pulse" /> Final game scores · {lastGame ? `through game ${lastGame} of ${data.tournament.games}` : "bowling hasn't started"} · updates every 20 seconds, last at <span suppressHydrationWarning>{new Date(data.updatedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</span>
         {stale ? " · reconnecting…" : ""}
       </p>
       {/* Beside the scores, next to the last game, on wide screens; above them on phones. It appears by itself once a link is added. */}

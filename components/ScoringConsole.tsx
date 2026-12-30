@@ -62,7 +62,7 @@ export default function ScoringConsole({ entries: initial, games, slug, division
   return (
     <>
       <div className="spread" style={{ marginBottom: "1rem" }}>
-        <p className="hint" style={{ margin: 0 }}>Enter each final game score. It saves when you leave the box, and the live page shows it within 10 seconds.</p>
+        <p className="hint" style={{ margin: 0 }}>Enter each final game score. It saves when you leave the box, and the live page shows it within 30 seconds.</p>
         <div className="row">
           <span className="meta" role="status">
             {status === "saving" && "Saving…"}
