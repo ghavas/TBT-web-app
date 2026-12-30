@@ -18,6 +18,7 @@ test("live links move only when the address is set, and never for test events", 
 test("pages on the live scoring address", () => {
   assert.deepEqual(liveRoute("/"), { serve: "/live" });
   assert.deepEqual(liveRoute("/spring"), { serve: "/tournaments/spring/live" });
+  assert.deepEqual(liveRoute("/af-sr-memorial"), { serve: "/live/af-sr-memorial" });
   assert.deepEqual(liveRoute("/tournaments/spring/live"), { redirect: "/spring" });
   assert.equal(liveRoute("/api/tournaments/spring/live"), null);
   assert.deepEqual(liveRoute("/admin/tournaments/1"), { main: "/admin/tournaments/1" });

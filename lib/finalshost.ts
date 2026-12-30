@@ -15,6 +15,7 @@ export function isFinalsHost(host: string | null | undefined): boolean {
 export function finalsRoute(path: string): { serve: string } | { redirect: string } | { main: string } {
   if (path === "/") return { serve: "/finals" };
   if (path === "/finals") return { redirect: "/" };
+  if (path === "/af-sr-memorial") return { serve: "/finals/af-sr-memorial" }; // the yearly memorial's own page
   return { main: path };
 }
 

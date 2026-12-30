@@ -7,6 +7,7 @@ export const AF_MEMORIAL = {
   fullName: "Annual Allan Feid Sr. Memorial Tournament",
   group: "Adult",
   month: 8,
+  firstYear: 2025, // 2027 is the 3rd annual
   // Dates set before the event is posted in Admin. Once it is posted, its own date is used.
   planned: ["2027-08-21"],
   path: "/af-sr-memorial",
@@ -14,6 +15,14 @@ export const AF_MEMORIAL = {
   where: "Boonton Lanes, Boonton, NJ",
   matches: (name: string) => /\b(af|allan feid)\s*sr\b.*\bmemorial\b/i.test(name.replace(/[^a-z0-9]+/gi, " ")),
 };
+
+// "3rd Annual Allan Feid Sr. Memorial Tournament" for the one held on this date.
+export function numberedName(event: typeof AF_MEMORIAL, date: string) {
+  const n = Number(date.slice(0, 4)) - event.firstYear + 1;
+  if (n < 1) return event.fullName;
+  const end = n % 100 >= 11 && n % 100 <= 13 ? "th" : ["th", "st", "nd", "rd"][n % 10] ?? "th";
+  return `${n}${end} ${event.fullName}`;
+}
 
 // The next August it could be held, for "date to be announced".
 export function nextYearFor(event: typeof AF_MEMORIAL, today: string) {
@@ -36,4 +45,14 @@ export function annualEditions(list: Tournament[], event: typeof AF_MEMORIAL, to
   const mine = list.filter((t) => t.status !== "draft" && event.matches(t.name)).sort((a, b) => a.start_date.localeCompare(b.start_date));
   const ahead = (t: Tournament) => (t.end_date ?? t.start_date) >= today && t.status !== "completed";
   return { next: mine.find(ahead) ?? null, last: mine.filter((t) => !ahead(t)).at(-1) ?? null };
+}
+
+// What the event's own scores and video pages show: the posted event, the date set for one not posted yet, or the
+// latest results once it's over. Test events never show there.
+export function featuredEdition(list: Tournament[], event: typeof AF_MEMORIAL, today: string) {
+  const { next, last } = annualEditions(list.filter((t) => !t.is_test), event, today);
+  const planned = plannedDate(event, today);
+  const posted = next ?? (planned ? null : last);
+  const date = posted?.start_date ?? planned;
+  return { posted, date, title: date ? numberedName(event, date) : event.fullName };
 }

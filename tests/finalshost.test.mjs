@@ -10,6 +10,7 @@ test("knows the finals address", () => {
 test("only the streams page is on the finals address", () => {
   assert.deepEqual(finalsRoute("/"), { serve: "/finals" });
   assert.deepEqual(finalsRoute("/finals"), { redirect: "/" });
+  assert.deepEqual(finalsRoute("/af-sr-memorial"), { serve: "/finals/af-sr-memorial" });
   assert.deepEqual(finalsRoute("/admin"), { main: "/admin" });
 });
 test("streams drop off when the event is over", () => {

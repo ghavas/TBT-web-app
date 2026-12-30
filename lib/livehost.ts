@@ -26,6 +26,7 @@ export function liveRoute(path: string): LiveRoute {
   if (path === "/") return { serve: "/live" };
   if (path === "/live") return { redirect: "/" };
   if (/^\/api\/tournaments\/[^/]+\/live$/.test(path)) return null; // the scores feed
+  if (path === "/af-sr-memorial") return { serve: "/live/af-sr-memorial" }; // the yearly memorial's own page
   const old = path.match(/^\/tournaments\/([^/]+)\/live$/);
   if (old) return { redirect: `/${old[1]}` };
   const event = path.match(/^\/([^/]+)$/);

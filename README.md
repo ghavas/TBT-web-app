@@ -49,6 +49,7 @@ Registration, online payment, an admin dashboard and live scoring for youth scho
 - The Watch live page (`/finals`) has its own address, `finals.truebowlingtournaments.com`, and shows only tournaments with a stream. A stream drops off when the event is marked completed, or two days after its last day.
 - Public live page per tournament: standings by division with each game's score, total and average. Refreshes every 20 seconds, no reload needed.
 - Live scores have their own address, `livescoring.truebowlingtournaments.com`: the front page lists every event, and `/<event>` is that event's live page. Old live links lead there. Test events and score entry stay on the main site, where sign-in is.
+- The yearly Allan Feid Sr. Memorial has its own pages, `livescoring.truebowlingtournaments.com/af-sr-memorial` and `finals.truebowlingtournaments.com/af-sr-memorial`, linked to each other. They show the date until the event is posted in Admin, then pick up its scores and video by themselves (matched by name, see `lib/annual.ts`).
 - Each tournament sets its own format (for example "6 games scratch") and divisions. Age divisions such as U12, U15, U18, U20 can be split into boys and girls or kept together; an event without divisions uses one, such as Open. The registration page suggests each bowler's age division from their age on August 1.
 - Bowlers show as first name and last initial on the public page, since most are minors.
 
