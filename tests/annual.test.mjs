@@ -15,6 +15,7 @@ test("the menu leads to the next posted year, never a draft", () => {
 test("events are marked Adult or Youth, and the year rolls over after August", () => {
   assert.equal(groupOf({ name: E.fullName, kind: "youth" }).label, "Youth");
   assert.equal(groupOf({ name: "Winter Classic", kind: "adult" }).label, "Adult");
+  assert.deepEqual(groupOf({ name: E.fullName, kind: "adult" }), { label: "Adult/Jr Doubles", tag: "adult" });
   assert.equal(nextYearFor(E, "2026-12-28"), 2027); assert.equal(nextYearFor(E, "2027-08-31"), 2027); assert.equal(nextYearFor(E, "2027-09-01"), 2028);
 });
 test("the 2027 date shows until it passes", () => {
