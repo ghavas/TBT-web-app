@@ -40,11 +40,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 items={[
                   { href: `${site}/youth`, label: "TBT Youth" },
                   { href: `${site}/adult`, label: "TBT Adult" },
-                  { href: `${site}/other-tournaments`, label: "Other Tournaments" },
                   { href: `${site}${AF_MEMORIAL.path}`, label: AF_MEMORIAL.name },
-                  { href: onFinalsHost ? "/" : `${site}/finals`, label: "Watch live" },
                 ]}
               />
+              <Link href={`${site}/other-tournaments`}>Other Tournaments</Link>
+              <Link href={onFinalsHost ? "/" : `${site}/finals`}>Watch Live</Link>
               {user ? (
                 <>
                   <Link href="/account">Bowler Account</Link>
