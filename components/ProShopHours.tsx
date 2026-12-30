@@ -1,4 +1,4 @@
-import { PRO_SHOP_HOURS, PRO_SHOP_LOCATIONS, PRO_SHOP_RANGE } from "@/lib/proShop";
+import { PRO_SHOP_FACEBOOK, PRO_SHOP_HOURS, PRO_SHOP_LOCATIONS, PRO_SHOP_PHONE, PRO_SHOP_RANGE } from "@/lib/proShop";
 
 // Home page card for Kurt's Pro Shop: today and the days ahead, by location. Past days drop off on their own.
 export default function ProShopHours({ today }: { today: string }) {
@@ -9,9 +9,13 @@ export default function ProShopHours({ today }: { today: string }) {
     <section className="card proshop" id="pro-shop" aria-labelledby="proshop-h">
       <h2 id="proshop-h">Kurt&apos;s Pro Shop</h2>
       <p>Pro shop service at <strong>Hudson Lanes</strong>, <strong>Hanover Lanes</strong> and <strong>Boonton Lanes</strong>.</p>
+      <p className="ps-contact">
+        <a className="btn ghost" href={`tel:+1${PRO_SHOP_PHONE.replace(/-/g, "")}`}>Call Kurt: {PRO_SHOP_PHONE}</a>
+        <a className="btn ghost" href={PRO_SHOP_FACEBOOK} target="_blank" rel="noopener noreferrer">Kurt&apos;s Pro Shop on Facebook</a>
+      </p>
       {days.length ? (
         <>
-          <p className="meta">Hours for {PRO_SHOP_RANGE}. Hours can change, and the shop posts any changes on the Kurt&apos;s Pro Shop Facebook page.</p>
+          <p className="meta">Hours for {PRO_SHOP_RANGE}. Hours can change, and the shop posts any changes on its Facebook page.</p>
           <div className="ps-scroll">
             <table className="ps-table">
               <thead>
@@ -36,7 +40,7 @@ export default function ProShopHours({ today }: { today: string }) {
           </div>
         </>
       ) : (
-        <p className="meta">New hours will be posted here soon. The shop posts its hours on the Kurt&apos;s Pro Shop Facebook page.</p>
+        <p className="meta">New hours will be posted here soon. The shop posts its hours on its Facebook page.</p>
       )}
     </section>
   );

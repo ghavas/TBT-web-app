@@ -3,6 +3,9 @@
 export const PRO_SHOP_LOCATIONS = ["Hudson Lanes", "Hanover Lanes", "Boonton Lanes"] as const;
 type Day = [string, string | null, string | null, string | null];
 const C = null;
+// Contact details as printed on the shop's schedule; Greg asked for them on the site (Dec 30).
+export const PRO_SHOP_PHONE = "201-978-6589";
+export const PRO_SHOP_FACEBOOK = "https://www.facebook.com/bowlerschooseKPS";
 export const PRO_SHOP_RANGE = "Dec 29 to Jan 23";
 export const PRO_SHOP_HOURS: Day[] = [
   ["2026-12-29", C, "2 to 8 pm", "4 to 8 pm"],

@@ -248,3 +248,5 @@ main:has(.admin-area) .alert.info { background: #e5edfa; color: #1f3f75; border-
   .proshop .ps-table th, .proshop .ps-table td { padding: .4rem .3rem; white-space: normal; }
   .proshop .ps-table tbody th { min-width: 4.6rem; }
 }
+.proshop .ps-contact { display: flex; flex-wrap: wrap; gap: .5rem; margin: .6rem 0 .4rem; }
+@media (max-width: 560px) { .proshop .ps-contact .btn { flex: 1 1 100%; } }

@@ -18,7 +18,6 @@ export default async function Landing({ searchParams }: { searchParams: Promise<
         <div className="eyebrow">True Bowling Tournaments</div>
         <h1>Tournament calendar</h1>
         <p>Register, pay and follow live scores, all in one place.</p>
-        <p className="meta"><a href="#pro-shop">Kurt&apos;s Pro Shop hours</a> at Hudson, Hanover and Boonton Lanes</p>
       </section>
       <EventCalendar tournaments={tournaments} month={month} />
       <TournamentList tournaments={tournaments} showKind hidePast heading="All upcoming tournaments" empty="New tournaments will be posted here soon." />
