@@ -65,7 +65,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         </header>
         <main>{children}</main>
         <footer className="site">
-          True Bowling Tournaments · Youth scholarship events and Jr Gold qualifiers
+          Youth Tournaments including Jr. Gold Qualifiers, Adult events, and the Allan Feid Sr. Memorial Tournament
+          <br />
+          True Bowling Tournaments Copyright © 2027
         </footer>
       </body>
     </html>
