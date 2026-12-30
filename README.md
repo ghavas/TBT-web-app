@@ -46,7 +46,7 @@ Registration, online payment, an admin dashboard and live scoring for youth scho
 - USBC Consent Form: youth bowlers in an adult event sign the official form on screen after registering (with a parent or guardian if under 18). The filled-in PDF is saved, admins are emailed, and the entries list shows Signed or Not signed. Paper forms can be marked as received.
 - Test events: check Test event on a tournament and only admins can see it, register, score and sign forms. Test scores and payments stay out of averages and totals.
 - Live video: paste a Facebook Live or YouTube link on the tournament's admin page and it plays beside the live scores for everyone, signed in or not. The Facebook video must be public.
-- Public live page per tournament: standings by division with each game's score, total and average. Refreshes every 10 seconds, no reload needed.
+- Public live page per tournament: standings by division with each game's score, total and average. Refreshes every 20 seconds, no reload needed.
 - Each tournament sets its own format (for example "6 games scratch") and divisions. Age divisions such as U12, U15, U18, U20 can be split into boys and girls or kept together; an event without divisions uses one, such as Open. The registration page suggests each bowler's age division from their age on August 1.
 - Bowlers show as first name and last initial on the public page, since most are minors.
 
@@ -88,7 +88,7 @@ Your domain is registered with Squarespace (it came over from Google Domains), a
 1. **Payment handles.** Decide which of Venmo, Cash App and Zelle to take and put your handles in the settings (step 5). Personal or business accounts both work with the app. Venmo says personal profiles may receive payment for goods or services only when the sender tags it as a purchase (which takes a seller fee) or the account is a business profile; check Cash App's and your bank's terms for their rules too. Zelle payments generally can't be cancelled, so double-check amounts before refunding. Your handles are shown to signed-in families at checkout.
 2. **Code on GitHub.** Create a private repository and upload this folder (leave out `node_modules`, `.next`, `local.db` and `.env.local`).
 3. **Database.** Create a database at Turso (turso.tech). Its free plan includes 5 GB. Copy the database URL (`libsql://…`) and an auth token.
-4. **Hosting.** Import the GitHub repository into Vercel (vercel.com), made by the Next.js team. Its free plan may not allow a site that takes payments, so check its terms; Pro is $20 a month per seat. Netlify and Render also run Next.js apps.
+4. **Hosting.** The site is moving from Vercel to Netlify's free plan (project `true-bowling-tournaments`), which allows business sites. `netlify.toml` holds the build settings. The plan has 300 credits a month as a hard limit, and the site pauses when they run out: a production deploy costs 15, 1 GB of traffic 20, 10,000 requests 2, and an hour of server time 10. So **a push to `main` goes live on Netlify only when its commit message contains `[deploy]`**. Changed settings also need a new deploy.
 5. **Settings.** In the host's environment variables, enter everything from `.env.example`:
    - `SITE_URL=https://www.truebowlingtournaments.com`
    - `SESSION_SECRET` = a long random string (`openssl rand -base64 48`)
@@ -96,7 +96,7 @@ Your domain is registered with Squarespace (it came over from Google Domains), a
    - `DATABASE_URL`, `DATABASE_AUTH_TOKEN` from Turso
    - `VENMO_HANDLE`, `CASHAPP_CASHTAG`, `ZELLE_RECIPIENT`, `ZELLE_NAME` for the options you take
 6. **Email.** Create a Resend account (resend.com), verify the domain, and set `RESEND_API_KEY`. This sends password resets, payment instructions to families, and your "new entry to watch for" emails.
-7. **Domain.** In Vercel, add `www.truebowlingtournaments.com` and `truebowlingtournaments.com`. Then, in Squarespace's domain dashboard, open the domain's DNS settings, remove the Google Sites records, and add the records Vercel shows. Changes can take up to 48 hours. If you'd rather keep a separate main site, use a subdomain such as `register.truebowlingtournaments.com` instead.
+7. **Domain.** In the host's domain settings, add `www.truebowlingtournaments.com` and `truebowlingtournaments.com`. Then, in Squarespace's domain dashboard, open the domain's DNS settings, remove the Google Sites records, and add the records the host shows. Keep every other record, such as the ones for Resend. Changes can take up to 48 hours. If you'd rather keep a separate main site, use a subdomain such as `register.truebowlingtournaments.com` instead.
 8. **Card payments later (optional).** Add `STRIPE_SECRET_KEY` and a webhook at `https://www.truebowlingtournaments.com/api/stripe/webhook` (events `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `charge.refunded`) with its secret in `STRIPE_WEBHOOK_SECRET`. Stripe can also take Cash App Pay with automatic matching, turned on in Stripe's payment method settings.
 
 ## Data and privacy notes
