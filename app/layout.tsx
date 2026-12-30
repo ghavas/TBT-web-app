@@ -6,6 +6,7 @@ import { currentUser, isAdmin, isScorekeeper } from "@/lib/auth";
 import { logout } from "./actions/auth";
 import Menu from "@/components/Menu";
 import { AF_MEMORIAL } from "@/lib/annual";
+import { FINALS_HEADER } from "@/lib/finalshost";
 import { LIVE_HEADER } from "@/lib/livehost";
 import { siteUrl } from "@/lib/payments";
 
@@ -17,10 +18,13 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#0a1930" };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  // On the live scoring address nobody is signed in, and the menu leads back to the main site.
-  const onLiveHost = !!(await headers()).get(LIVE_HEADER);
-  const site = onLiveHost ? siteUrl() : "";
-  const user = onLiveHost ? null : await currentUser();
+  // On the live scoring and finals addresses nobody is signed in, and the menu leads back to the main site.
+  const h = await headers();
+  const onLiveHost = !!h.get(LIVE_HEADER);
+  const onFinalsHost = !!h.get(FINALS_HEADER);
+  const away = onLiveHost || onFinalsHost;
+  const site = away ? siteUrl() : "";
+  const user = away ? null : await currentUser();
   return (
     <html lang="en">
       <body>
@@ -38,6 +42,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                   { href: `${site}/adult`, label: "TBT Adult" },
                   { href: `${site}/other-tournaments`, label: "Other Tournaments" },
                   { href: `${site}${AF_MEMORIAL.path}`, label: AF_MEMORIAL.name },
+                  { href: onFinalsHost ? "/" : `${site}/finals`, label: "Watch live" },
                 ]}
               />
               {user ? (
@@ -52,7 +57,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               ) : (
                 <>
                   {onLiveHost && <Link href="/">All live scores</Link>}
-                  <Link href={`${site}/${onLiveHost ? "account" : "login"}`}>{onLiveHost ? "Bowler Account" : "Sign in"}</Link>
+                  <Link href={`${site}/${away ? "account" : "login"}`}>{away ? "Bowler Account" : "Sign in"}</Link>
                 </>
               )}
             </nav>

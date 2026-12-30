@@ -125,7 +125,7 @@ export default async function AdminTournament({
           <button className="btn" type="submit">Save video</button>
         </div>
         <p className="hint" style={{ margin: "0.5rem 0 0" }}>
-          Go live first with the audience set to Public, then paste the link here. {t.live_scoring ? "Anyone can watch it on the live scores page, signed in or not." : "The live scores page is turned off for this tournament, so turn it on under Edit details for the video to show."} Clear the box and save to take it down.
+          Go live first with the audience set to Public, then paste the link here. Anyone can watch it on the <Link href="/finals">Watch live</Link> page{t.live_scoring ? " and beside the live scores" : ""}, signed in or not. Clear the box and save to take it down.
         </p>
       </form>
 

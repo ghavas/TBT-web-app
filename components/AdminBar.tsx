@@ -6,6 +6,7 @@ const TABS = [
   { href: "/admin", label: "Dashboard" },
   { href: "/admin/tournaments/new", label: "New tournament" },
   { href: "/scorekeeper", label: "Enter scores" },
+  { href: "/admin/streams", label: "Live streams" },
   { href: "/admin/accounts", label: "Bowler accounts" },
   { href: "/admin/staff", label: "Scorekeepers" },
   { href: "/admin/external", label: "Other tournaments" },

@@ -118,11 +118,11 @@ export async function saveTournament(fd: FormData) {
   redirect(`/admin/tournaments/${lastId}?ok=${encodeURIComponent("Tournament created.")}`);
 }
 
-// The live video shown beside the scores. A blank box takes it down.
+// The live video shown on the Watch live page and beside the scores. A blank box takes it down.
 export async function saveVideo(fd: FormData) {
   await requireAdmin();
   const id = Number(fd.get("id"));
-  const here = `/admin/tournaments/${id}`;
+  const here = str(fd, "from") === "streams" ? "/admin/streams" : `/admin/tournaments/${id}`;
   const raw = str(fd, "video_url");
   if (!raw) {
     await run("UPDATE tournaments SET video_url = NULL WHERE id = ?", [id]);
@@ -133,7 +133,7 @@ export async function saveVideo(fd: FormData) {
   const video = await fullVideoLink(parsed);
   await run("UPDATE tournaments SET video_url = ? WHERE id = ?", [video.link, id]);
   redirect(back(here, video.player
-    ? "Live video added. It shows on the live scores page within 30 seconds."
+    ? "Live video added. Anyone can watch it on the Watch live page now."
     : "Link saved as a Watch on Facebook button, because that link can't play on the page. To show the video itself, open it on Facebook in a web browser and copy the address from the top of the browser.", "ok"));
 }
 
