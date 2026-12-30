@@ -6,7 +6,7 @@ import { currentUser, isAdmin, isScorekeeper } from "@/lib/auth";
 import { logout } from "./actions/auth";
 import Menu from "@/components/Menu";
 import { AF_MEMORIAL } from "@/lib/annual";
-import { FINALS_HEADER } from "@/lib/finalshost";
+import { FINALS_HEADER, FINALS_URL } from "@/lib/finalshost";
 import { LIVE_HEADER } from "@/lib/livehost";
 import { siteUrl } from "@/lib/payments";
 
@@ -44,7 +44,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 ]}
               />
               <Link href={`${site}/other-tournaments`}>Other Tournaments</Link>
-              <Link href={onFinalsHost ? "/" : `${site}/finals`}>Watch Live</Link>
+              <Link href={onFinalsHost ? "/" : onLiveHost ? FINALS_URL : "/finals"}>Watch Live</Link>
               {user ? (
                 <>
                   <Link href="/account">Bowler Account</Link>

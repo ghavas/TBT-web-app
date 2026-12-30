@@ -5,6 +5,8 @@ import type { Tournament } from "./types";
 // Set by proxy.ts on requests that came in on the finals address.
 export const FINALS_HEADER = "x-tbt-finals-host";
 
+export const FINALS_URL = "https://finals.truebowlingtournaments.com";
+
 export function isFinalsHost(host: string | null | undefined): boolean {
   return /^finals\./i.test(host ?? "");
 }

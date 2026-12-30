@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import WatchVideo from "@/components/WatchVideo";
 import { listTournaments } from "@/lib/data";
+import { FINALS_URL } from "@/lib/finalshost";
 import { dateRange } from "@/lib/format";
 import { LIVE_HEADER, liveBase, liveHref } from "@/lib/livehost";
 import type { Tournament } from "@/lib/types";
@@ -28,7 +30,10 @@ export default async function LiveHome() {
   );
   return (
     <>
-      <h1>Live scores</h1>
+      <div className="spread">
+        <h1>Live scores</h1>
+        <WatchVideo href={FINALS_URL} />
+      </div>
       <h2>Bowling today</h2>
       {now.length ? now.map((t) => row(t, "Live scores")) : <div className="card meta">No tournament is bowling today.</div>}
       {next.length > 0 && <><h2 style={{ marginTop: "1.5rem" }}>Coming up</h2>{next.map((t) => row(t, "Scores page"))}</>}

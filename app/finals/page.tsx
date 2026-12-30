@@ -23,7 +23,7 @@ export default async function Finals() {
       <h1>Watch live</h1>
       <p className="meta">Live video from our tournaments. Anyone can watch, no account needed.</p>
       {streams.map(({ t, video }) => (
-        <section key={t.id} style={{ marginTop: "1.5rem" }}>
+        <section key={t.id} id={t.slug} style={{ marginTop: "1.5rem" }}>
           <TestBanner on={t.is_test} />
           <div className="spread" style={{ marginBottom: "0.75rem" }}>
             <div>
