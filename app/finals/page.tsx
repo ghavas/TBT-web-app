@@ -6,7 +6,7 @@ import WaitForStream from "@/components/WaitForStream";
 import { listTournaments } from "@/lib/data";
 import { FINALS_HEADER, streamable, todayInNewYork } from "@/lib/finalshost";
 import { dateRange } from "@/lib/format";
-import { liveHref } from "@/lib/livehost";
+import { liveBase, liveHref } from "@/lib/livehost";
 import { siteUrl } from "@/lib/payments";
 import { parseVideo } from "@/lib/video";
 
@@ -20,7 +20,10 @@ export default async function Finals() {
     .flatMap((t) => { const video = parseVideo(t.video_url); return video ? [{ t, video }] : []; });
   return (
     <>
-      <h1>Watch live</h1>
+      <div className="spread">
+        <h1>Watch live</h1>
+        <a className="btn" href={liveBase() || "/live"}>See live scores</a>
+      </div>
       <p className="meta">Live video from our tournaments. Anyone can watch, no account needed.</p>
       {streams.map(({ t, video }) => (
         <section key={t.id} id={t.slug} style={{ marginTop: "1.5rem" }}>
