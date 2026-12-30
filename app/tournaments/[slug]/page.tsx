@@ -9,6 +9,7 @@ import { all } from "@/lib/db";
 import StatusBadge from "@/components/StatusBadge";
 import { entryPots, parsePots, potTotal } from "@/lib/doubles";
 import { flyerUrl } from "@/lib/flyer";
+import { liveHref } from "@/lib/livehost";
 import { stripeClient } from "@/lib/payments";
 import { manualMethods } from "@/lib/manualpay";
 
@@ -43,7 +44,7 @@ export default async function TournamentPage({ params }: { params: Promise<{ slu
         <div className="row">
           <Link href={`/tournaments/${t.slug}/entries`} className="btn small ghost">Entry list</Link>
           {t.live_scoring ? (
-            <Link href={`/tournaments/${t.slug}/live`} className="btn small ghost">
+            <Link href={liveHref(t)} className="btn small ghost">
               <span className="pulse" /> {t.video_url ? "Live scores and video" : "Live scores"}
             </Link>
           ) : null}

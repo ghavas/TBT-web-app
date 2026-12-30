@@ -20,7 +20,7 @@ async function save(entryId: number, game: number, total: number | null) {
   if (!r.ok) throw new Error(j.error || "Couldn't save");
 }
 
-export default function ScoringConsole({ entries: initial, games, slug, divisions }: { entries: ConsoleEntry[]; games: number; slug: string; divisions: string[] }) {
+export default function ScoringConsole({ entries: initial, games, liveHref, divisions }: { entries: ConsoleEntry[]; games: number; liveHref: string; divisions: string[] }) {
   const [entries, setEntries] = useState(initial);
   const [query, setQuery] = useState("");
   const [division, setDivision] = useState("All");
@@ -69,7 +69,7 @@ export default function ScoringConsole({ entries: initial, games, slug, division
             {status === "saved" && "Saved"}
             {status === "error" && <span style={{ color: "var(--bad)" }}>{error}</span>}
           </span>
-          <a className="btn ghost small" href={`/tournaments/${slug}/live`} target="_blank" rel="noreferrer">Open live page</a>
+          <a className="btn ghost small" href={liveHref} target="_blank" rel="noreferrer">Open live page</a>
         </div>
       </div>
       <div className="row" style={{ marginBottom: "1rem" }}>

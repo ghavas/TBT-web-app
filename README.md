@@ -47,6 +47,7 @@ Registration, online payment, an admin dashboard and live scoring for youth scho
 - Test events: check Test event on a tournament and only admins can see it, register, score and sign forms. Test scores and payments stay out of averages and totals.
 - Live video: paste a Facebook Live or YouTube link on the tournament's admin page and it plays beside the live scores for everyone, signed in or not. The Facebook video must be public.
 - Public live page per tournament: standings by division with each game's score, total and average. Refreshes every 20 seconds, no reload needed.
+- Live scores have their own address, `livescoring.truebowlingtournaments.com`: the front page lists every event, and `/<event>` is that event's live page. Old live links lead there. Test events and score entry stay on the main site, where sign-in is.
 - Each tournament sets its own format (for example "6 games scratch") and divisions. Age divisions such as U12, U15, U18, U20 can be split into boys and girls or kept together; an event without divisions uses one, such as Open. The registration page suggests each bowler's age division from their age on August 1.
 - Bowlers show as first name and last initial on the public page, since most are minors.
 
@@ -91,12 +92,13 @@ Your domain is registered with Squarespace (it came over from Google Domains), a
 4. **Hosting.** The site is moving from Vercel to Netlify's free plan (project `true-bowling-tournaments`), which allows business sites. `netlify.toml` holds the build settings. The plan has 300 credits a month as a hard limit, and the site pauses when they run out: a production deploy costs 15, 1 GB of traffic 20, 10,000 requests 2, and an hour of server time 10. So **a push to `main` goes live on Netlify only when its commit message contains `[deploy]`**. Changed settings also need a new deploy.
 5. **Settings.** In the host's environment variables, enter everything from `.env.example`:
    - `SITE_URL=https://www.truebowlingtournaments.com`
+   - `LIVE_SCORING_URL=https://livescoring.truebowlingtournaments.com`, only once that address opens the site (step 7)
    - `SESSION_SECRET` = a long random string (`openssl rand -base64 48`)
    - `ADMIN_EMAILS` = your email (sign up with it to get the admin dashboard)
    - `DATABASE_URL`, `DATABASE_AUTH_TOKEN` from Turso
    - `VENMO_HANDLE`, `CASHAPP_CASHTAG`, `ZELLE_RECIPIENT`, `ZELLE_NAME` for the options you take
 6. **Email.** Create a Resend account (resend.com), verify the domain, and set `RESEND_API_KEY`. This sends password resets, payment instructions to families, and your "new entry to watch for" emails.
-7. **Domain.** In the host's domain settings, add `www.truebowlingtournaments.com` and `truebowlingtournaments.com`. Then, in Squarespace's domain dashboard, open the domain's DNS settings, remove the Google Sites records, and add the records the host shows. Keep every other record, such as the ones for Resend. Changes can take up to 48 hours. If you'd rather keep a separate main site, use a subdomain such as `register.truebowlingtournaments.com` instead.
+7. **Domain.** In the host's domain settings, add `www.truebowlingtournaments.com`, `truebowlingtournaments.com` and `livescoring.truebowlingtournaments.com`. Then, in Squarespace's domain dashboard, open the domain's DNS settings, remove the Google Sites records, and add the records the host shows. Keep every other record, such as the ones for Resend. Changes can take up to 48 hours. If you'd rather keep a separate main site, use a subdomain such as `register.truebowlingtournaments.com` instead.
 8. **Card payments later (optional).** Add `STRIPE_SECRET_KEY` and a webhook at `https://www.truebowlingtournaments.com/api/stripe/webhook` (events `checkout.session.completed`, `checkout.session.async_payment_succeeded`, `charge.refunded`) with its secret in `STRIPE_WEBHOOK_SECRET`. Stripe can also take Cash App Pay with automatic matching, turned on in Stripe's payment method settings.
 
 ## Data and privacy notes

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { all } from "@/lib/db";
 import { listTournaments } from "@/lib/data";
 import { dateRange } from "@/lib/format";
+import { liveHref } from "@/lib/livehost";
 import { currentUser } from "@/lib/auth";
 
 export const metadata = { title: "Scorekeeper" };
@@ -28,7 +29,7 @@ export default async function ScorekeeperHome() {
           <div className="meta">{c?.bowlers ?? 0} bowlers · {c?.scored ?? 0} of {total} game scores entered</div>
         </div>
         <div className="row">
-          <Link className="btn ghost small" href={`/tournaments/${t.slug}/live`}>Live page</Link>
+          <Link className="btn ghost small" href={liveHref(t)}>Live page</Link>
           <a className="btn ghost small" href={`/api/scores/${t.id}/pdf`} target="_blank" rel="noopener">Print PDF</a>
           <Link className="btn" href={`/scorekeeper/${t.id}`}>Enter scores</Link>
         </div>

@@ -2,6 +2,7 @@ import { groupOf } from "@/lib/annual";
 import Link from "next/link";
 import { spotsTaken } from "@/lib/data";
 import { dateRange, money } from "@/lib/format";
+import { liveHref } from "@/lib/livehost";
 import type { Tournament } from "@/lib/types";
 import StatusBadge from "./StatusBadge";
 
@@ -47,7 +48,7 @@ export default async function TournamentList({ tournaments, empty, showKind, hid
                   <tr key={t.id}>
                     <td><Link href={`/tournaments/${t.slug}`}>{t.name}</Link></td>
                     <td className="meta">{dateRange(t.start_date, t.end_date)}</td>
-                    <td>{t.live_scoring ? <Link href={`/tournaments/${t.slug}/live`}>Results</Link> : null}</td>
+                    <td>{t.live_scoring ? <Link href={liveHref(t)}>Results</Link> : null}</td>
                     <td><Link href={`/tournaments/${t.slug}/entries`}>Entries</Link></td>
                   </tr>
                 ))}

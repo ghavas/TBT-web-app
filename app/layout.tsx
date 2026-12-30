@@ -1,10 +1,13 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
+import { headers } from "next/headers";
 import "./globals.css";
 import { currentUser, isAdmin, isScorekeeper } from "@/lib/auth";
 import { logout } from "./actions/auth";
 import Menu from "@/components/Menu";
 import { AF_MEMORIAL } from "@/lib/annual";
+import { LIVE_HEADER } from "@/lib/livehost";
+import { siteUrl } from "@/lib/payments";
 
 export const metadata: Metadata = {
   title: { default: "True Bowling Tournaments", template: "%s | True Bowling Tournaments" },
@@ -14,13 +17,16 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#0a1930" };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const user = await currentUser();
+  // On the live scoring address nobody is signed in, and the menu leads back to the main site.
+  const onLiveHost = !!(await headers()).get(LIVE_HEADER);
+  const site = onLiveHost ? siteUrl() : "";
+  const user = onLiveHost ? null : await currentUser();
   return (
     <html lang="en">
       <body>
         <header className="topbar">
           <div className="inner">
-            <Link href="/" className="brand">
+            <Link href={site || "/"} className="brand">
               <span className="logo">TrueBowling Tournaments</span>
             </Link>
             <nav className="nav">
@@ -28,10 +34,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 label="Tournaments"
                 name="Tournaments menu"
                 items={[
-                  { href: "/youth", label: "TBT Youth" },
-                  { href: "/adult", label: "TBT Adult" },
-                  { href: "/other-tournaments", label: "Other Tournaments" },
-                  { href: AF_MEMORIAL.path, label: AF_MEMORIAL.name },
+                  { href: `${site}/youth`, label: "TBT Youth" },
+                  { href: `${site}/adult`, label: "TBT Adult" },
+                  { href: `${site}/other-tournaments`, label: "Other Tournaments" },
+                  { href: `${site}${AF_MEMORIAL.path}`, label: AF_MEMORIAL.name },
                 ]}
               />
               {user ? (
@@ -45,7 +51,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 </>
               ) : (
                 <>
-                  <Link href="/login">Sign in</Link>
+                  {onLiveHost && <Link href="/">All live scores</Link>}
+                  <Link href={`${site}/${onLiveHost ? "account" : "login"}`}>{onLiveHost ? "Bowler Account" : "Sign in"}</Link>
                 </>
               )}
             </nav>

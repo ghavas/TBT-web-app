@@ -1,3 +1,4 @@
+import { liveHref } from "@/lib/livehost";
 import Link from "next/link";
 import Flash from "@/components/Flash";
 import ConsentLink from "@/components/ConsentLink";
@@ -98,7 +99,7 @@ export default async function Account({ searchParams }: { searchParams: Promise<
                       <tbody>
                         {mine.map((l) => (
                           <tr key={l.slug}>
-                            <td><Link href={`/tournaments/${l.slug}/live`}>{l.name}</Link><div className="meta">{dateLabel(l.start_date)}</div></td>
+                            <td><Link href={liveHref(l)}>{l.name}</Link><div className="meta">{dateLabel(l.start_date)}</div></td>
                             <td className="num">{l.games}</td>
                             <td className="num">{Math.round((l.pins / l.games) * 10) / 10}</td>
                             <td className="num">{l.high_game}</td>

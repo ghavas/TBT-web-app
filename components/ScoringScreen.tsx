@@ -5,6 +5,7 @@ import ScoringConsole, { type ConsoleEntry } from "@/components/ScoringConsole";
 import { all } from "@/lib/db";
 import { tournamentById } from "@/lib/data";
 import { divisionsOf } from "@/lib/format";
+import { liveHref } from "@/lib/livehost";
 
 
 type Raw = {
@@ -44,7 +45,7 @@ export async function ScoringScreen({ id, backHref, backLabel }: { id: string; b
         </div>
       </div>
       {!t.live_scoring && <div className="alert info">The public live page is turned off for this tournament. Scores still save.</div>}
-      <ScoringConsole entries={[...map.values()]} games={t.games} slug={t.slug} divisions={divisionsOf(t)} />
+      <ScoringConsole entries={[...map.values()]} games={t.games} liveHref={liveHref(t)} divisions={divisionsOf(t)} />
     </>
   );
 }
