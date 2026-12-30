@@ -38,8 +38,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 label="Tournaments"
                 name="Tournaments menu"
                 items={[
-                  { href: `${site}/youth`, label: "TBT Youth" },
-                  { href: `${site}/adult`, label: "TBT Adult" },
+                  { href: `${site}/youth`, label: "Youth" },
+                  { href: `${site}/adult`, label: "Adult" },
                   { href: `${site}${AF_MEMORIAL.path}`, label: AF_MEMORIAL.name },
                 ]}
               />
