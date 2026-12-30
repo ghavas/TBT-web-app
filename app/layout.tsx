@@ -67,6 +67,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <footer className="site">
           Youth Tournaments including Jr. Gold Qualifiers, Adult events, and the Allan Feid Sr. Memorial Tournament
           <br />
+          All graphic work on flyers done by Mark Klem
+          <br />
           True Bowling Tournaments Copyright © 2027
         </footer>
       </body>
