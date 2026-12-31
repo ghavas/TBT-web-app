@@ -22,7 +22,7 @@ export default async function TournamentList({ tournaments, empty, showKind, hid
               <span>
                 <StatusBadge status={t.status} />
                 {!!t.is_test && <span className="badge test" style={{ marginLeft: ".35rem" }}>Test</span>}
-                {showKind && <span className="badge" style={{ marginLeft: ".35rem" }}>TBT {groupOf(t).label}</span>}
+                {showKind && <span className="badge" style={{ marginLeft: ".35rem" }}>{groupOf(t).label}</span>}
               </span>
               <strong>{money(t.entry_fee_cents)}{t.is_doubles ? " per team" : ""}</strong>
             </div>

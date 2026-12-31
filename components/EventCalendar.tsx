@@ -42,7 +42,7 @@ export default function EventCalendar({ tournaments, month }: { tournaments: Tou
         <Link className="btn small ghost" href={`/?month=${next}#calendar`} aria-label="Next month">›</Link>
       </div>
       <div className="cal-legend meta">
-        <span className="cal-tag youth">Youth</span> TBT Youth event <span className="cal-tag adult">Adult</span> TBT Adult event · tap an event to sign up
+        <span className="cal-tag youth">Youth</span> Youth event <span className="cal-tag adult">Adult</span> Adult event · tap an event to sign up
       </div>
       <Link href={AF_MEMORIAL.path} className="cal-annual">
         <span className="cal-tag adult">{AF_MEMORIAL.group}</span>
