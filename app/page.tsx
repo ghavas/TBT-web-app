@@ -5,7 +5,7 @@ import ProShopHours from "@/components/ProShopHours";
 
 export const dynamic = "force-dynamic";
 
-// Home page: a calendar of events, the upcoming list, then Kurt's Pro Shop hours. A calendar of TBT Youth and TBT Adult events (each linked to its sign-up), then every upcoming event in date order.
+// Home page: a calendar of events, the upcoming list, then Kurt's Pro Shop hours. A calendar of Youth and Adult events (each linked to its sign-up), then every upcoming event in date order.
 export default async function Landing({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const sp = await searchParams;
   const tournaments = await listTournaments();
