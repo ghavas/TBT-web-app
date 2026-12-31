@@ -1,6 +1,6 @@
 ## Putting changes live
 
-The site is moving to Netlify's free plan, which pauses the whole site when 300 monthly credits run out. Each production deploy costs 15. A push to `main` goes live on Netlify only when the last commit message contains `[deploy]` (see `netlify.toml`). Group changes, and add the mark once, when they should go live. Until the domain is switched over, Vercel still serves the live site and deploys every push to `main`.
+The site is moving to Netlify's free plan, which pauses the whole site when 300 monthly credits run out. Each production deploy costs 15. A push to `main` goes live on Netlify only when the last commit message contains `[deploy]` (see `netlify.toml`). Group changes, and add the mark once, when they should go live. The Netlify project `true-bowling-tournaments` is linked to this repository. Until the domain is switched over, Vercel still serves the live site and deploys every push to `main`.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
